@@ -62,7 +62,9 @@ $cat_name = ! empty( $categories ) ? esc_html( $categories[0]->name ) : 'Berita'
             <?php if ( has_post_thumbnail() ) : ?>
                 <?php the_post_thumbnail( 'medium', [ 'class' => 'card-img', 'alt' => get_the_title() ] ); ?>
             <?php else : ?>
-                <div class="card-img-placeholder" title="<?php the_title_attribute(); ?>">📝</div>
+                <div class="card-img-placeholder" title="<?php the_title_attribute(); ?>">
+                    <svg width="36" height="36" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                </div>
             <?php endif; ?>
             
             <div class="card-badge">
@@ -79,7 +81,7 @@ $cat_name = ! empty( $categories ) ? esc_html( $categories[0]->name ) : 'Berita'
                 <span class="meta-separator">•</span>
                 <span class="meta-category"><?php echo $cat_name; ?></span>
             </div>
-            <p class="card-excerpt"><?php echo wp_trim_words( get_the_excerpt(), 15, '...' ); ?></p>
+            <p class="card-excerpt"><?php echo wp_trim_words( get_the_excerpt(), 15, '…' ); ?></p>
         </div>
     </article>
 <?php endif; ?>

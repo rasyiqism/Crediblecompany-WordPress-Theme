@@ -11,6 +11,8 @@
 <head>
     <meta charset="<?php bloginfo( 'charset' ); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <?php wp_head(); ?>
     <?php
     $header_style = cc_get( 'header_style', 'classic' );
@@ -19,6 +21,7 @@
 
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<a href="#main" class="skip-link"><?php esc_html_e( 'Lewati ke konten utama', 'crediblecompany' ); ?></a>
 
 <div id="page" class="site">
 

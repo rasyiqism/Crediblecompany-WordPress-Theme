@@ -43,6 +43,10 @@
 /* --------------------------------------------------------------------------
  * 2. Base TOC Links Styling
  * ---------------------------------------------------------------------- */
+.cc-post-toc-navigation {
+    scroll-target-group: auto;
+}
+
 .cc-post-toc-navigation ul {
     list-style: none;
     padding: 0;
@@ -79,7 +83,8 @@
     background: #f1f5f9;
 }
 
-.toc-link.active {
+.toc-link.active,
+.toc-link:target-current {
     font-weight: 700;
     color: #1d4ed8;
     background: #eff6ff;

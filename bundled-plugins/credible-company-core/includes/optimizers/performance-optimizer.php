@@ -139,8 +139,15 @@ function cc_minify_html_output( $buffer ) {
 // Menambahkan atribut Defer ke Script (Non-Kritikal)
 add_filter( 'script_loader_tag', 'cc_defer_scripts', 10, 3 );
 function cc_defer_scripts( $tag, $handle, $src ) {
-    // Abaikan di admin, customizer preview, atau untuk jQuery inti agar tidak merusak inline script
-    if ( is_admin() || is_customize_preview() || 'jquery' === $handle || 'jquery-core' === $handle ) {
+    // Abaikan di admin, customizer preview, jQuery inti, atau tag yang sudah memiliki defer/async
+    if (
+        is_admin() ||
+        is_customize_preview() ||
+        'jquery' === $handle ||
+        'jquery-core' === $handle ||
+        false !== strpos( $tag, ' defer' ) ||
+        false !== strpos( $tag, ' async' )
+    ) {
         return $tag;
     }
     return str_replace( ' src', ' defer src', $tag );
@@ -250,6 +257,13 @@ function cc_auto_page_cache_start() {
         || 0 === strpos( $req_path, '.well-known/' )
         || preg_match( '/\.(xml|txt|json|md)$/i', $req_path );
 
+    $owwc_dynamic_pages = array_filter( array(
+        intval( get_option( 'owwc_page_cart_id', 0 ) ),
+        intval( get_option( 'owwc_page_checkout_id', 0 ) ),
+        intval( get_option( 'owwc_page_account_id', 0 ) ),
+    ) );
+    $is_owwc_dynamic = ! empty( $owwc_dynamic_pages ) && is_page( $owwc_dynamic_pages );
+
     if (
         'GET' !== $method ||
         is_user_logged_in() ||
@@ -263,6 +277,7 @@ function cc_auto_page_cache_start() {
         is_feed() ||
         is_search() ||
         $is_machine ||
+        $is_owwc_dynamic ||
         isset( $_GET['ref'] ) ||
         is_page_template( 'templates/page-submit-testimoni.php' ) ||
         is_page_template( 'page-submit-testimoni.php' )
@@ -328,7 +343,12 @@ function cc_auto_page_cache_start() {
 /**
  * Bersihkan semua file cache halaman (.html) jika ada perubahan di Customizer atau konten baru.
  */
-function cc_clear_all_page_cache() {
+function cc_clear_all_page_cache( $post_id = 0 ) {
+    if ( is_numeric( $post_id ) && $post_id > 0 ) {
+        if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+            return;
+        }
+    }
     $cache_dir = WP_CONTENT_DIR . '/cache/cc-cache/';
     if ( is_dir( $cache_dir ) ) {
         $files = glob( $cache_dir . '*.html' );

@@ -13,6 +13,17 @@ add_action( 'customize_register', function( $wp_customize ) {
         'priority' => 40,
     ) );
 
+    $wp_customize->add_setting( 'cc_features_enable', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_features_enable', array(
+        'label'    => __( 'Tampilkan Seksi Keunggulan', 'crediblecompany' ),
+        'section'  => 'cc_features_section',
+        'type'     => 'checkbox',
+        'priority' => 1,
+    ) );
+
     // Judul Utama (Mengapa Memilih Kami?)
     $wp_customize->add_setting( 'cc_features_main_title', array(
         'default'           => __( 'Mengapa Memilih Kami?', 'crediblecompany' ),

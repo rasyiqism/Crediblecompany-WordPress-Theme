@@ -49,7 +49,7 @@ get_header(); ?>
                         <a href="<?php echo esc_url( get_permalink() ); ?>" class="card-link-overlay"></a>
                         <div class="card-content">
                             <h2 class="card-title"><?php the_title(); ?></h2>
-                            <p class="card-excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 15, '...' ) ); ?></p>
+                            <p class="card-excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 15, '…' ) ); ?></p>
                         </div>
                     </article>
                 <?php endif; ?>
@@ -67,7 +67,9 @@ get_header(); ?>
 
         <?php else : ?>
             <div class="app-no-results" style="text-align: center; padding: 3rem 1rem;">
-                <div style="font-size: 4rem; margin-bottom: 1rem;">🔍</div>
+                <div style="margin-bottom: 1rem; color: var(--gray-400, #94a3b8); display: flex; justify-content: center;">
+                    <svg width="56" height="56" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
                 <h3 style="font-size: 1.25rem; color: var(--text-dark); margin-bottom: 0.5rem;"><?php esc_html_e( 'Tidak ada hasil yang ditemukan', 'crediblecompany' ); ?></h3>
                 <p style="color: var(--text-muted);"><?php esc_html_e( 'Maaf, tetapi tidak ada yang cocok dengan istilah pencarian Anda. Silakan coba lagi dengan beberapa kata kunci yang berbeda.', 'crediblecompany' ); ?></p>
             </div>

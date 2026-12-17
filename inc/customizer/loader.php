@@ -38,6 +38,7 @@ require_once $_cc_customizer_dir . 'faq.php';
 require_once $_cc_customizer_dir . 'blog.php';
 require_once $_cc_customizer_dir . 'marketing.php';
 require_once $_cc_customizer_dir . 'footer.php';
+require_once $_cc_customizer_dir . '404.php';
 require_once $_cc_customizer_dir . 'seo.php';
 require_once $_cc_customizer_dir . 'mobile-layout.php';
 require_once $_cc_customizer_dir . 'admin-theme.php';

@@ -80,10 +80,11 @@ get_header(); ?>
 
                 <?php if ( is_active_sidebar( 'sidebar-iklan-kiri' ) ) : ?>
                     <?php dynamic_sidebar( 'sidebar-iklan-kiri' ); ?>
-                <?php else : ?>
+                <?php elseif ( current_user_can( 'manage_options' ) ) : ?>
                     <div class="sidebar-widget widget-ad desktop-only">
                         <div class="ad-placeholder" style="background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: 12px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; text-align: center; padding: 20px;">
-                            <span style="font-weight: 600; font-size: 14px;">Ruang Iklan</span>
+                            <span style="font-weight: 600; font-size: 14px;">Ruang Iklan (Admin Preview)</span>
+                            <span style="font-size: 12px; margin-top: 4px;">Isi widget "Sidebar Iklan Kiri" di WP Admin</span>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -122,12 +123,17 @@ get_header(); ?>
                             } ?>
                         </div>
                         <span class="profile-date"><?php echo get_the_date(); ?></span>
+                        <?php
+                        $single_edit_url = function_exists( 'cc_get_testimoni_edit_url' ) ? cc_get_testimoni_edit_url( get_the_ID() ) : '';
+                        if ( '' !== $single_edit_url ) :
+                        ?>
                         <div class="single-testi-edit-wrap">
-                            <a href="<?php echo esc_url( add_query_arg( 'edit', get_the_ID(), site_url( '/submit-testimoni/' ) ) ); ?>" class="btn-single-edit-testi" title="Edit ulasan atau ganti foto">
+                            <a href="<?php echo esc_url( $single_edit_url ); ?>" class="btn-single-edit-testi" title="Edit ulasan atau ganti foto">
                                 <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                 <span>Edit ulasan</span>
                             </a>
                         </div>
+                        <?php endif; ?>
                     </div>
 
                     <div class="app-article-body testi-full-content">
@@ -150,14 +156,18 @@ get_header(); ?>
                         width: 100% !important;
                     }
                 </style>
+                <?php
+                $testi_related_title = cc_get( 'testi_related_title', 'Testimoni Lainnya' );
+                $testi_related_count = max( 1, min( 8, intval( cc_get( 'testi_related_count', 4 ) ) ) );
+                ?>
                 <div class="related-testimonials-section premium-carousel-section" style="margin: 60px 0;">
-                    <h3 class="section-title-premium">Testimoni Lainnya</h3>
+                    <h3 class="section-title-premium"><?php echo esc_html( $testi_related_title ); ?></h3>
                     <div class="testi-feed-container">
                         <?php
                         $current_id          = get_the_ID();
                         $related_testi_query = new WP_Query( array(
                             'post_type'      => 'testimoni',
-                            'posts_per_page' => 4,
+                            'posts_per_page' => $testi_related_count,
                             'post__not_in'   => array( $current_id ),
                             'orderby'        => 'date',
                             'order'          => 'DESC',
@@ -180,7 +190,7 @@ get_header(); ?>
                                             data-page="1"
                                             data-max-pages="<?php echo esc_attr( $related_testi_query->max_num_pages ); ?>"
                                             data-post-type="testimoni"
-                                            data-ppp="4"
+                                            data-ppp="<?php echo esc_attr( $testi_related_count ); ?>"
                                             data-exclude="<?php echo esc_attr( $current_id ); ?>">
                                         Muat Lebih Banyak
                                     </button>
@@ -198,11 +208,12 @@ get_header(); ?>
             <aside class="single-sidebar sidebar-right desktop-only">
                 <?php if ( is_active_sidebar( 'sidebar-iklan' ) ) : ?>
                     <?php dynamic_sidebar( 'sidebar-iklan' ); ?>
-                <?php else : ?>
+                <?php elseif ( current_user_can( 'manage_options' ) ) : ?>
                     <div class="sidebar-widget widget-ad">
                         <div class="ad-placeholder" style="background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: 12px; height: 600px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; text-align: center; padding: 20px;">
                             <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom: 12px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
-                            <span style="font-weight: 600; font-size: 14px;">Banner Iklan</span>
+                            <span style="font-weight: 600; font-size: 14px;">Banner Iklan (Admin Preview)</span>
+                            <span style="font-size: 12px; margin-top: 4px;">Isi widget "Sidebar Iklan Artikel" di WP Admin</span>
                         </div>
                     </div>
                 <?php endif; ?>

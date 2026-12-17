@@ -162,15 +162,11 @@ function cc_get_key_page_url( $type ) {
 		}
 	}
 
-	$fallback_paths = array(
-		'about'   => '/tentang/',
-		'contact' => '/kontak/',
-		'terms'   => '/syarat-ketentuan/',
-		'privacy' => '/kebijakan-privasi/',
-		'pricing' => '/#daftar-paket',
-	);
+	if ( 'pricing' === $type ) {
+		return home_url( '/#daftar-paket' );
+	}
 
-	return isset( $fallback_paths[ $type ] ) ? home_url( $fallback_paths[ $type ] ) : home_url( '/' );
+	return '';
 }
 
 /**
@@ -185,7 +181,7 @@ function cc_get_key_pages_map() {
 	$posts_page   = get_option( 'page_for_posts' );
 	$blog_url     = $posts_page ? get_permalink( $posts_page ) : home_url( '/blog/' );
 
-	$pages = array(
+	$candidates = array(
 		'about'   => array(
 			'label'       => __( 'Tentang Kami', 'crediblecompany' ),
 			'url'         => cc_get_key_page_url( 'about' ),
@@ -212,6 +208,13 @@ function cc_get_key_pages_map() {
 			'description' => __( 'Kebijakan pengelolaan dan perlindungan data pengguna.', 'crediblecompany' ),
 		),
 	);
+
+	$pages = array();
+	foreach ( $candidates as $key => $item ) {
+		if ( ! empty( $item['url'] ) ) {
+			$pages[ $key ] = $item;
+		}
+	}
 
 	if ( ! empty( $shop_url ) ) {
 		$pages['shop'] = array(
@@ -1173,81 +1176,15 @@ function cc_build_current_view_markdown() {
  * 5. Virtual Fallback Pages (/kontak/, /syarat-ketentuan/)
  * ---------------------------------------------------------------------- */
 
-/**
- * Return virtual page definition if current path matches a built-in fallback
- * route and no real WordPress post/page occupies that path.
- *
- * @param string $path Normalized request path.
- * @return array|null
- */
-function cc_get_virtual_page_data( $path ) {
-	$path = trim( $path, '/' );
-	if ( '' === $path ) {
-		return null;
-	}
-
-	// Only activate virtual fallback if no real WP page exists at this path.
-	$existing = get_page_by_path( $path );
-	if ( $existing instanceof WP_Post && 'publish' === $existing->post_status ) {
-		return null;
-	}
-
-	$site_name = get_bloginfo( 'name' );
-	$email     = cc_get_company_email();
-	$phone     = cc_get_company_phone();
-	$tel       = cc_get_company_phone_tel();
-	$address   = cc_get_company_address();
-
-	if ( in_array( $path, array( 'kontak', 'contact', 'hubungi-kami' ), true ) ) {
-		$wa_num  = preg_replace( '/[^0-9]/', '', (string) cc_get( 'whatsapp_number', '6281357517526' ) );
-		$wa_link = $wa_num ? 'https://wa.me/' . $wa_num : '';
-
-		$html  = '<p>Silakan hubungi tim ' . esc_html( $site_name ) . ' untuk konsultasi penerbitan buku, pengajuan naskah, penawaran paket cetak, maupun kerja sama kelembagaan.</p>';
-		$html .= '<h2>Informasi Kontak Resmi</h2>';
-		$html .= '<ul>';
-		$html .= '<li><strong>Alamat Kantor:</strong> ' . esc_html( $address ) . '</li>';
-		$html .= '<li><strong>Email Resmi:</strong> <a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a></li>';
-		$html .= '<li><strong>Telepon:</strong> <a href="tel:' . esc_attr( $tel ) . '">' . esc_html( $phone ) . '</a></li>';
-		if ( '' !== $wa_link ) {
-			$html .= '<li><strong>WhatsApp:</strong> <a href="' . esc_url( $wa_link ) . '" target="_blank" rel="noopener">' . esc_html( $phone ) . '</a></li>';
-		}
-		$html .= '</ul>';
-		$html .= '<h2>Jam Layanan</h2>';
-		$html .= '<p>Senin – Sabtu, 08.00 – 17.00 WIB.</p>';
-
-		return array(
-			'title' => __( 'Kontak Kami', 'crediblecompany' ),
-			'html'  => $html,
-		);
-	}
-
-	if ( in_array( $path, array( 'syarat-ketentuan', 'syarat-dan-ketentuan', 'terms', 'terms-and-conditions' ), true ) ) {
-		$html  = '<p>Halaman ini memuat syarat dan ketentuan penggunaan layanan penerbitan buku di ' . esc_html( $site_name ) . '.</p>';
-		$html .= '<h2>1. Keaslian Naskah &amp; Hak Cipta</h2>';
-		$html .= '<p>Penulis menjamin bahwa naskah yang dikirimkan adalah karya asli, bebas dari plagiarisme, tidak melanggar hak cipta pihak lain, serta tidak mengandung unsur SARA, ujaran kebencian, pornografi, atau konten yang melanggar hukum di Indonesia.</p>';
-		$html .= '<h2>2. Proses Produksi &amp; ISBN/QRSBN</h2>';
-		$html .= '<p>Estimasi proses layout, desain cover, dan pengurusan ISBN/QRSBN mengikuti ketentuan Perpustakaan Nasional RI dan jadwal paket penerbitan yang dipilih oleh penulis.</p>';
-		$html .= '<h2>3. Royalti &amp; Laporan Penjualan</h2>';
-		$html .= '<p>Penulis berhak memperoleh royalti sebesar 25% dari penjualan buku melalui saluran penerbit sesuai ketentuan paket, dengan laporan berkala yang dikirimkan melalui email resmi.</p>';
-		$html .= '<h2>4. Garansi Kualitas Cetak</h2>';
-		$html .= '<p>Kami memberikan garansi cetak ulang apabila terdapat cacat produksi fisik pada buku yang diterima penulis, sesuai ketentuan konfirmasi layanan purna jual.</p>';
-		$html .= '<h2>5. Hubungi Kami</h2>';
-		$html .= '<p>Pertanyaan terkait syarat dan ketentuan dapat dikirimkan ke <a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a> atau <a href="tel:' . esc_attr( $tel ) . '">' . esc_html( $phone ) . '</a>.</p>';
-
-		return array(
-			'title' => __( 'Syarat & Ketentuan', 'crediblecompany' ),
-			'html'  => $html,
-		);
-	}
-
-	return null;
-}
-
 /* --------------------------------------------------------------------------
- * 6. /llms.txt & /.well-known/mcp/server-card.json & Virtual Route Handling
+ * 6. /llms.txt & /.well-known/mcp/server-card.json
  * ---------------------------------------------------------------------- */
 
 add_action( 'init', 'cc_register_agent_rewrite_rules' );
+add_action( 'after_switch_theme', function () {
+	cc_register_agent_rewrite_rules();
+	flush_rewrite_rules();
+} );
 /**
  * Register rewrite rules for agent-discovery endpoints.
  */
@@ -1273,9 +1210,6 @@ add_filter( 'redirect_canonical', function ( $redirect_url ) {
 add_filter( 'pre_handle_404', function ( $preempt ) {
 	$path = cc_get_request_path();
 	if ( in_array( $path, array( 'llms.txt', 'sitemap.xml', '.well-known/mcp/server-card.json' ), true ) ) {
-		return true;
-	}
-	if ( null !== cc_get_virtual_page_data( $path ) ) {
 		return true;
 	}
 	return $preempt;
@@ -1517,52 +1451,7 @@ function cc_handle_agent_endpoints() {
 		exit;
 	}
 
-	// 4. Virtual fallback pages (/kontak/, /syarat-ketentuan/).
-	$virtual = cc_get_virtual_page_data( $path );
-	if ( null !== $virtual ) {
-		if ( $wp_query ) {
-			$wp_query->is_404  = false;
-			$wp_query->is_page = true;
-		}
-		status_header( 200 );
-
-		if ( cc_is_markdown_request() ) {
-			header( 'Content-Type: text/markdown; charset=utf-8' );
-			header( 'Vary: Accept' );
-			header( 'Link: ' . cc_get_agent_link_header_value(), false );
-			echo '# ' . $virtual['title'] . "\n\n" . cc_html_to_markdown( $virtual['html'] ) . "\n";
-			exit;
-		}
-
-		add_filter( 'document_title_parts', function ( $parts ) use ( $virtual ) {
-			$parts['title'] = $virtual['title'];
-			return $parts;
-		} );
-
-		get_header();
-		?>
-		<div class="main-content-page">
-			<article class="page type-page status-publish">
-				<header class="page-hero">
-					<div class="container">
-						<h1 class="entry-title"><?php echo esc_html( $virtual['title'] ); ?></h1>
-					</div>
-				</header>
-				<div class="page-content-wrapper">
-					<div class="page-card">
-						<div class="entry-content">
-							<?php echo wp_kses_post( $virtual['html'] ); ?>
-						</div>
-					</div>
-				</div>
-			</article>
-		</div>
-		<?php
-		get_footer();
-		exit;
-	}
-
-	// 5. Accept: text/markdown content negotiation for standard WordPress pages.
+	// 4. Accept: text/markdown content negotiation for standard WordPress pages.
 	if ( cc_is_markdown_request() ) {
 		$status = is_404() ? 404 : 200;
 		status_header( $status );

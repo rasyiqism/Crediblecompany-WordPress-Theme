@@ -52,6 +52,37 @@ add_action( 'customize_register', function( $wp_customize ) {
         ),
     ) );
 
+    $wp_customize->add_setting( 'cc_books_btn_enable', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_books_btn_enable', array(
+        'label'   => __( 'Tampilkan Tombol "Lihat Lainnya"', 'crediblecompany' ),
+        'section' => 'cc_books_section',
+        'type'    => 'checkbox',
+    ) );
+
+    $wp_customize->add_setting( 'cc_books_btn_text', array(
+        'default'           => 'Lihat Lainnya',
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+    $wp_customize->add_control( 'cc_books_btn_text', array(
+        'label'   => __( 'Teks Tombol Katalog Buku', 'crediblecompany' ),
+        'section' => 'cc_books_section',
+        'type'    => 'text',
+    ) );
+
+    $wp_customize->add_setting( 'cc_books_btn_url', array(
+        'default'           => '',
+        'sanitize_callback' => 'esc_url_raw',
+    ) );
+    $wp_customize->add_control( 'cc_books_btn_url', array(
+        'label'       => __( 'URL Kustom Tombol Katalog (Opsional)', 'crediblecompany' ),
+        'description' => __( 'Kosongkan untuk memakai halaman Shop OwwCommerce otomatis.', 'crediblecompany' ),
+        'section'     => 'cc_books_section',
+        'type'        => 'url',
+    ) );
+
     // Pengaturan Warna Section Books
     $wp_customize->add_setting( 'cc_books_bg_color', array(
         'default'           => '#ffffff',

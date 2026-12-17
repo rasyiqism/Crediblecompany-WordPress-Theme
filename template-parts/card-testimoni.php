@@ -19,14 +19,19 @@ $is_link = isset( $args['is_link'] ) ? $args['is_link'] : false;
 ?>
 
 <div class="testimonial-card">
-    <!-- Tombol Edit Ulasan / Ganti Foto (halus, icon-only) -->
-    <a href="<?php echo esc_url( add_query_arg( 'edit', get_the_ID(), site_url( '/submit-testimoni/' ) ) ); ?>"
-       class="btn-card-edit-testi"
-       aria-label="Edit ulasan atau ganti foto"
-       title="Edit ulasan atau ganti foto"
-       onclick="event.stopPropagation();">
-        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-    </a>
+    <?php
+    $card_edit_url = function_exists( 'cc_get_testimoni_edit_url' ) ? cc_get_testimoni_edit_url( get_the_ID() ) : '';
+    if ( '' !== $card_edit_url ) :
+    ?>
+        <!-- Tombol Edit Ulasan / Ganti Foto (hanya tampil bagi pemilik token / admin) -->
+        <a href="<?php echo esc_url( $card_edit_url ); ?>"
+           class="btn-card-edit-testi"
+           aria-label="Edit ulasan atau ganti foto"
+           title="Edit ulasan atau ganti foto"
+           onclick="event.stopPropagation();">
+            <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+        </a>
+    <?php endif; ?>
 
     <?php if ( $is_link ) : ?>
         <a href="<?php the_permalink(); ?>" class="testi-card-link-wrapper">

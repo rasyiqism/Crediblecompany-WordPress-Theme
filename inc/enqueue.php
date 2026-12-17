@@ -21,44 +21,59 @@ add_action( 'wp_enqueue_scripts', function () {
         null
     );
 
-    // Main stylesheet (hub @import → base/, components/, sections/)
-    wp_enqueue_style(
-        'cc-main',
-        $theme_uri . '/assets/css/main.css',
-        array( 'cc-google-fonts' ),
-        $theme_version
-    );
+    $bundle_path = get_template_directory() . '/assets/css/bundle.min.css';
+    $use_bundle  = file_exists( $bundle_path ) && ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG );
 
-    // Cards component (hub @import → cards/blog, featured)
-    wp_enqueue_style(
-        'cc-cards',
-        $theme_uri . '/assets/css/components/cards.css',
-        array( 'cc-main' ),
-        $theme_version
-    );
+    if ( $use_bundle ) {
+        // Production bundle (menggabungkan main.css, cards.css, testimonial-card.css, responsive.css dalam 1 request)
+        wp_enqueue_style(
+            'cc-main',
+            $theme_uri . '/assets/css/bundle.min.css',
+            array( 'cc-google-fonts' ),
+            $theme_version
+        );
+        $base_css_handle = 'cc-main';
+    } else {
+        // Main stylesheet (hub @import → base/, components/, sections/)
+        wp_enqueue_style(
+            'cc-main',
+            $theme_uri . '/assets/css/main.css',
+            array( 'cc-google-fonts' ),
+            $theme_version
+        );
 
-    // Testimonial card enqueued directly for reliable version cache busting
-    wp_enqueue_style(
-        'cc-testimonial-card',
-        $theme_uri . '/assets/css/components/cards/testimonial-card.css',
-        array( 'cc-cards' ),
-        $theme_version
-    );
+        // Cards component (hub @import → cards/blog, featured)
+        wp_enqueue_style(
+            'cc-cards',
+            $theme_uri . '/assets/css/components/cards.css',
+            array( 'cc-main' ),
+            $theme_version
+        );
 
-    // Responsive stylesheet (hub @import → responsive/)
-    wp_enqueue_style(
-        'cc-responsive',
-        $theme_uri . '/assets/css/responsive.css',
-        array( 'cc-testimonial-card' ),
-        $theme_version
-    );
+        // Testimonial card enqueued directly for reliable version cache busting
+        wp_enqueue_style(
+            'cc-testimonial-card',
+            $theme_uri . '/assets/css/components/cards/testimonial-card.css',
+            array( 'cc-cards' ),
+            $theme_version
+        );
+
+        // Responsive stylesheet (hub @import → responsive/)
+        wp_enqueue_style(
+            'cc-responsive',
+            $theme_uri . '/assets/css/responsive.css',
+            array( 'cc-testimonial-card' ),
+            $theme_version
+        );
+        $base_css_handle = 'cc-responsive';
+    }
 
     // Khusus Landing Page Mobile App Stylings (Dimuat langsung secara modular untuk menghindari isu browser caching @import)
     if ( is_front_page() || is_home() ) {
         wp_enqueue_style(
             'cc-landing-header-mobile',
             $theme_uri . '/assets/css/landing/header-mobile.css',
-            array( 'cc-responsive' ),
+            array( $base_css_handle ),
             $theme_version
         );
         wp_enqueue_style(
@@ -95,19 +110,22 @@ add_action( 'wp_enqueue_scripts', function () {
         true
     );
     if ( function_exists( 'cc_get_publishing_packages_data' ) ) {
-        wp_localize_script( 'cc-webmcp-tools', 'ccWebMcpData', array(
+        $webmcp_payload = array(
             'mcpEndpoint'   => rest_url( 'crediblecompany/v1/mcp' ),
             'searchRestUrl' => rest_url( 'wp/v2/search' ),
-            'packages'      => cc_get_publishing_packages_data(),
-            'faqs'          => cc_get_faqs_data(),
-            'business'      => array(
+        );
+        if ( is_front_page() ) {
+            $webmcp_payload['packages'] = cc_get_publishing_packages_data();
+            $webmcp_payload['faqs']     = cc_get_faqs_data();
+            $webmcp_payload['business'] = array(
                 'name'    => get_bloginfo( 'name' ),
                 'email'   => cc_get_company_email(),
                 'phone'   => cc_get_company_phone(),
                 'address' => cc_get_company_address(),
                 'pages'   => cc_get_key_pages_map(),
-            ),
-        ) );
+            );
+        }
+        wp_localize_script( 'cc-webmcp-tools', 'ccWebMcpData', $webmcp_payload );
     }
 
     // FAQ Accordion (landing page)

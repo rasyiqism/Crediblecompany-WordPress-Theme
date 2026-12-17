@@ -51,4 +51,62 @@ add_action( 'customize_register', function( $wp_customize ) {
         'priority' => 15,
     ) );
 
+    $wp_customize->add_setting( 'cc_whatsapp_enable', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_whatsapp_enable', array(
+        'label'    => __( 'Aktifkan Tombol Floating WhatsApp', 'crediblecompany' ),
+        'section'  => 'cc_marketing_section',
+        'type'     => 'checkbox',
+        'priority' => 16,
+    ) );
+
+    $wp_customize->add_setting( 'cc_whatsapp_label', array(
+        'default'           => 'Chat via WhatsApp',
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+    $wp_customize->add_control( 'cc_whatsapp_label', array(
+        'label'    => __( 'Teks Tooltip Floating WhatsApp', 'crediblecompany' ),
+        'section'  => 'cc_marketing_section',
+        'type'     => 'text',
+        'priority' => 17,
+    ) );
+
+    $wp_customize->add_setting( 'cc_whatsapp_show_on_single', array(
+        'default'           => false,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_whatsapp_show_on_single', array(
+        'label'    => __( 'Tampilkan Floating WA di Halaman Single/Artikel', 'crediblecompany' ),
+        'section'  => 'cc_marketing_section',
+        'type'     => 'checkbox',
+        'priority' => 18,
+    ) );
+
+    $wp_customize->add_setting( 'cc_whatsapp_position', array(
+        'default'           => 'right',
+        'sanitize_callback' => 'sanitize_key',
+    ) );
+    $wp_customize->add_control( 'cc_whatsapp_position', array(
+        'label'    => __( 'Posisi Floating WhatsApp', 'crediblecompany' ),
+        'section'  => 'cc_marketing_section',
+        'type'     => 'select',
+        'choices'  => array(
+            'right' => __( 'Kanan Bawah', 'crediblecompany' ),
+            'left'  => __( 'Kiri Bawah', 'crediblecompany' ),
+        ),
+        'priority' => 19,
+    ) );
+
+    $wp_customize->add_setting( 'cc_whatsapp_bg_color', array(
+        'default'           => '#25d366',
+        'sanitize_callback' => 'sanitize_hex_color',
+    ) );
+    $wp_customize->add_control( new WP_Customize_Color_Control( $wp_customize, 'cc_whatsapp_bg_color', array(
+        'label'    => __( 'Warna Tombol Floating WhatsApp', 'crediblecompany' ),
+        'section'  => 'cc_marketing_section',
+        'priority' => 20,
+    ) ) );
+
 } );

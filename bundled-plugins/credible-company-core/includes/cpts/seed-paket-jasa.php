@@ -39,15 +39,21 @@ function cc_seed_paket_jasa() {
         return;
     }
 
-    // Hapus paket jasa yang mungkin ada dari instalasi sebelumnya
+    // Guard: jangan hapus atau timpa jika sudah ada paket_jasa di database
     $existing = get_posts( array(
         'post_type'      => 'paket_jasa',
-        'posts_per_page' => -1,
+        'posts_per_page' => 1,
         'post_status'    => 'any',
         'fields'         => 'ids',
     ) );
-    foreach ( $existing as $post_id ) {
-        wp_delete_post( $post_id, true ); // true = bypass trash
+    if ( ! empty( $existing ) ) {
+        update_option( 'cc_paket_jasa_seeded', true, false );
+        return;
+    }
+
+    $default_wa_num = preg_replace( '/[^0-9]/', '', (string) ( function_exists( 'cc_get' ) ? cc_get( 'whatsapp_number', '6281357517526' ) : '6281357517526' ) );
+    if ( empty( $default_wa_num ) ) {
+        $default_wa_num = '6281357517526';
     }
 
     // Data placeholder — sesuaikan via dashboard admin setelah tema aktif
@@ -162,13 +168,17 @@ function cc_seed_paket_jasa() {
         ) );
 
         if ( ! is_wp_error( $post_id ) ) {
+            $btn_url = ( empty( $pkg['btn_url'] ) || '#' === $pkg['btn_url'] )
+                ? 'https://wa.me/' . $default_wa_num . '?text=' . rawurlencode( 'Halo {Nama Marketing}, saya tertarik dengan paket ' . $pkg['title'] )
+                : $pkg['btn_url'];
+
             update_post_meta( $post_id, '_cc_badge',     $pkg['badge'] );
             update_post_meta( $post_id, '_cc_price',     $pkg['price'] );
             update_post_meta( $post_id, '_cc_eksemplar', $pkg['eksemplar'] );
             update_post_meta( $post_id, '_cc_ukuran',    $pkg['ukuran'] );
             update_post_meta( $post_id, '_cc_catatan',   $pkg['catatan'] );
             update_post_meta( $post_id, '_cc_btn_text',  $pkg['btn_text'] );
-            update_post_meta( $post_id, '_cc_btn_url',   $pkg['btn_url'] );
+            update_post_meta( $post_id, '_cc_btn_url',   $btn_url );
             update_post_meta( $post_id, '_cc_features',  $pkg['features'] );
         }
     }

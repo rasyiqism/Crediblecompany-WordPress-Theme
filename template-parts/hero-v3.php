@@ -7,21 +7,21 @@
  * @package CredibleCompany
  */
 
-// Mengambil variabel teks dengan fallback dari data Figma
-$title_line_1    = cc_get( 'hero_v3_title_line_1', 'DESIGN' );
-$title_line_2    = cc_get( 'hero_v3_title_line_2', 'CULTURE' );
+// Mengambil variabel teks dengan fallback default penerbitan
+$title_line_1    = cc_get( 'hero_v3_title_line_1', 'PENERBIT' );
+$title_line_2    = cc_get( 'hero_v3_title_line_2', 'KBM' );
 $hero_title      = cc_get( 'hero_title', 'Penerbit Buku Profesional' );
 $hero_desc       = cc_get( 'hero_desc', 'Penerbit Buku KBM Indonesia mempersembahkan lebih dari 5.000 judul buku. Yuk, wujudkan mimpimu menjadi penulis — jadikan naskahmu memiliki ISBN.' );
 $hero_image      = cc_img( 'hero_v3_image', get_template_directory_uri() . '/assets/images/hero_v3_model.png' );
 
 // Tombol CTA V3
 $btn1_enable     = cc_get( 'hero_v3_btn1_enable', true );
-$btn1_text       = cc_get( 'hero_v3_btn1_text', 'Read More' );
+$btn1_text       = cc_get( 'hero_v3_btn1_text', 'Tentang Kami' );
 $btn1_url        = cc_get( 'hero_v3_btn1_url', '#about' );
 
 $btn2_enable     = cc_get( 'hero_v3_btn2_enable', true );
-$btn2_text       = cc_get( 'hero_v3_btn2_text', 'EXPLORE COLLECTION' );
-$btn2_url        = cc_get( 'hero_v3_btn2_url', '#explore' );
+$btn2_text       = cc_get( 'hero_v3_btn2_text', 'LIHAT PAKET' );
+$btn2_url        = cc_get( 'hero_v3_btn2_url', '#daftar-paket' );
 ?>
 
 <section class="hero-section hero-v3-section" id="hero">
@@ -31,7 +31,7 @@ $btn2_url        = cc_get( 'hero_v3_btn2_url', '#explore' );
         <div class="hero-v3-left-side">
             <div class="hero-v3-mosaic-container">
                 <!-- Foto Model Utama di belakang grid -->
-                <img src="<?php echo esc_url( $hero_image ); ?>" alt="Hero Model" class="hero-v3-mosaic-bg">
+                <img src="<?php echo esc_url( $hero_image ); ?>" alt="<?php echo esc_attr( $hero_title ); ?>" class="hero-v3-mosaic-bg" width="560" height="560" fetchpriority="high" decoding="async">
                 
                 <!-- Overlay Grid 4x4 dengan pembatas putih -->
                 <div class="hero-v3-mosaic-grid">

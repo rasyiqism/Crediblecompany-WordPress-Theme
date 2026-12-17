@@ -32,6 +32,47 @@ add_action( 'customize_register', function ( $wp_customize ) {
         'type'     => 'checkbox',
     ) );
 
+    $wp_customize->add_setting( 'cc_blog_section_title', array(
+        'default'           => __( 'Blog & Berita', 'crediblecompany' ),
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+    $wp_customize->add_control( 'cc_blog_section_title', array(
+        'label'   => __( 'Judul Section Blog (Homepage)', 'crediblecompany' ),
+        'section' => 'cc_blog_section',
+        'type'    => 'text',
+    ) );
+
+    $wp_customize->add_setting( 'cc_blog_limit', array(
+        'default'           => 4,
+        'sanitize_callback' => 'absint',
+    ) );
+    $wp_customize->add_control( 'cc_blog_limit', array(
+        'label'       => __( 'Jumlah Artikel di Beranda', 'crediblecompany' ),
+        'section'     => 'cc_blog_section',
+        'type'        => 'number',
+        'input_attrs' => array( 'min' => 1, 'max' => 12, 'step' => 1 ),
+    ) );
+
+    $wp_customize->add_setting( 'cc_blog_btn_enable', array(
+        'default'           => false,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_blog_btn_enable', array(
+        'label'   => __( 'Tampilkan Tombol "Lihat Semua Artikel"', 'crediblecompany' ),
+        'section' => 'cc_blog_section',
+        'type'    => 'checkbox',
+    ) );
+
+    $wp_customize->add_setting( 'cc_blog_btn_text', array(
+        'default'           => __( 'Lihat Semua Artikel', 'crediblecompany' ),
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+    $wp_customize->add_control( 'cc_blog_btn_text', array(
+        'label'   => __( 'Teks Tombol Arsip Blog', 'crediblecompany' ),
+        'section' => 'cc_blog_section',
+        'type'    => 'text',
+    ) );
+
     // 1. Warna Banner Hero Halaman Arsip Blog (Gradient Start)
     $wp_customize->add_setting( 'cc_blog_hero_bg_start', array(
         'default'           => '#6366f1',
@@ -92,6 +133,98 @@ add_action( 'customize_register', function ( $wp_customize ) {
         'label'   => __( 'Warna Font Judul Section (Homepage)', 'crediblecompany' ),
         'section' => 'cc_blog_section',
     ) ) );
+
+    // Kontrol Halaman Arsip Blog & Single Post (Panel Global)
+    $wp_customize->add_setting( 'cc_blog_show_search', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_blog_show_search', array(
+        'label'   => __( 'Tampilkan Kolom Pencarian Blog', 'crediblecompany' ),
+        'section' => 'cc_blog_archive_section',
+        'type'    => 'checkbox',
+    ) );
+
+    $wp_customize->add_setting( 'cc_blog_show_categories', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_blog_show_categories', array(
+        'label'   => __( 'Tampilkan Filter Pill Kategori', 'crediblecompany' ),
+        'section' => 'cc_blog_archive_section',
+        'type'    => 'checkbox',
+    ) );
+
+    $wp_customize->add_setting( 'cc_blog_show_featured', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_blog_show_featured', array(
+        'label'   => __( 'Tampilkan Featured Post Pertama', 'crediblecompany' ),
+        'section' => 'cc_blog_archive_section',
+        'type'    => 'checkbox',
+    ) );
+
+    $wp_customize->add_setting( 'cc_blog_loadmore_text', array(
+        'default'           => __( 'Muat Lebih Banyak', 'crediblecompany' ),
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+    $wp_customize->add_control( 'cc_blog_loadmore_text', array(
+        'label'   => __( 'Teks Tombol Load More', 'crediblecompany' ),
+        'section' => 'cc_blog_archive_section',
+        'type'    => 'text',
+    ) );
+
+    $wp_customize->add_setting( 'cc_single_show_toc', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_single_show_toc', array(
+        'label'   => __( 'Single Post: Tampilkan Daftar Isi (TOC)', 'crediblecompany' ),
+        'section' => 'cc_blog_archive_section',
+        'type'    => 'checkbox',
+    ) );
+
+    $wp_customize->add_setting( 'cc_single_show_share', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_single_show_share', array(
+        'label'   => __( 'Single Post: Tampilkan Tombol Share Sosial', 'crediblecompany' ),
+        'section' => 'cc_blog_archive_section',
+        'type'    => 'checkbox',
+    ) );
+
+    $wp_customize->add_setting( 'cc_single_show_related', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_single_show_related', array(
+        'label'   => __( 'Single Post: Tampilkan Artikel Terkait', 'crediblecompany' ),
+        'section' => 'cc_blog_archive_section',
+        'type'    => 'checkbox',
+    ) );
+
+    $wp_customize->add_setting( 'cc_single_related_title', array(
+        'default'           => __( 'Artikel Terkait', 'crediblecompany' ),
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+    $wp_customize->add_control( 'cc_single_related_title', array(
+        'label'   => __( 'Single Post: Judul Artikel Terkait', 'crediblecompany' ),
+        'section' => 'cc_blog_archive_section',
+        'type'    => 'text',
+    ) );
+
+    $wp_customize->add_setting( 'cc_single_related_count', array(
+        'default'           => 4,
+        'sanitize_callback' => 'absint',
+    ) );
+    $wp_customize->add_control( 'cc_single_related_count', array(
+        'label'       => __( 'Single Post: Jumlah Artikel Terkait', 'crediblecompany' ),
+        'section'     => 'cc_blog_archive_section',
+        'type'        => 'number',
+        'input_attrs' => array( 'min' => 1, 'max' => 8, 'step' => 1 ),
+    ) );
 
 } );
 

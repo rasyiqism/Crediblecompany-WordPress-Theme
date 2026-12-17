@@ -58,9 +58,14 @@
             });
         });
 
-        // Scrollspy: highlight item TOC aktif menggunakan IntersectionObserver
-        // Lebih efisien dari scroll event listener — dijalankan off main thread oleh browser.
-        if (tocLinks.length > 0) {
+        // Scrollspy: utamakan CSS scroll-target-group: auto + :target-current;
+        // fallback ke IntersectionObserver untuk browser yang belum mendukung.
+        const supportsCssScrollSpy =
+            typeof CSS !== 'undefined' &&
+            typeof CSS.supports === 'function' &&
+            CSS.supports('scroll-target-group', 'auto');
+
+        if (!supportsCssScrollSpy && tocLinks.length > 0) {
             const sections = Array.from(
                 document.querySelectorAll('.app-article-body h2, .app-article-body h3')
             );

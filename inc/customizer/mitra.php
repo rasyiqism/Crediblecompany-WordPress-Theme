@@ -13,6 +13,17 @@ add_action( 'customize_register', function( $wp_customize ) {
         'priority' => 70,
     ) );
 
+    $wp_customize->add_setting( 'cc_mitra_enable', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_mitra_enable', array(
+        'label'    => __( 'Tampilkan Seksi Mitra & Proses', 'crediblecompany' ),
+        'section'  => 'cc_mitra_section',
+        'type'     => 'checkbox',
+        'priority' => 1,
+    ) );
+
     $wp_customize->add_setting( 'cc_mitra_proses_tagline', array(
         'default'           => 'Tulis Karya Anda → Publikasikan → Bangun Pembaca → Dapatkan Koin → Tarik Pendapatan',
         'sanitize_callback' => 'sanitize_text_field',

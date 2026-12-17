@@ -136,6 +136,7 @@ get_header(); ?>
     </div>
 
     <div class="app-feed-container">
+        <?php if ( cc_get( 'testi_show_search', true ) ) : ?>
         <!-- Form Pencarian Testimoni Berdasarkan Nama -->
         <div class="app-testi-search-wrapper">
             <form role="search" method="get" class="app-testi-search-form" action="<?php echo esc_url( get_post_type_archive_link( 'testimoni' ) ); ?>">
@@ -157,14 +158,17 @@ get_header(); ?>
                 </div>
             <?php endif; ?>
         </div>
+        <?php endif; ?>
 
+        <?php if ( cc_get( 'testi_show_submit_btn', true ) ) : ?>
         <!-- Tombol Tulis Ulasan -->
         <div class="app-action-row" style="margin-bottom: 24px;">
             <a href="<?php echo esc_url( site_url( '/submit-testimoni' ) ); ?>" class="btn-primary-app">
                 <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right:8px;vertical-align:middle;display:inline-block;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                Tulis Ulasan Anda
+                <?php echo esc_html( cc_get( 'testi_submit_btn_text', 'Tulis Ulasan Anda' ) ); ?>
             </a>
         </div>
+        <?php endif; ?>
 
         <?php if ( have_posts() ) : ?>
             <div class="testimonials-grid archive-grid-override" id="ajax-feed-container">

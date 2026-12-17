@@ -11,9 +11,13 @@
 
 get_header(); 
 
-$edit_id   = isset( $_GET['edit'] ) ? intval( $_GET['edit'] ) : 0;
-$edit_post = ( $edit_id > 0 ) ? get_post( $edit_id ) : null;
-$is_edit   = ( $edit_post && 'testimoni' === $edit_post->post_type );
+$edit_id    = isset( $_GET['edit'] ) ? intval( $_GET['edit'] ) : 0;
+$edit_token = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : '';
+$edit_post  = ( $edit_id > 0 ) ? get_post( $edit_id ) : null;
+$edit_found = ( $edit_post && 'testimoni' === $edit_post->post_type );
+$can_edit   = $edit_found && function_exists( 'cc_verify_testimoni_edit_permission' ) && cc_verify_testimoni_edit_permission( $edit_id, $edit_token );
+$is_edit    = $can_edit;
+$edit_denied = ( $edit_id > 0 && ! $can_edit );
 
 $name       = $is_edit ? ( get_post_meta( $edit_id, '_customer_name', true ) ?: $edit_post->post_title ) : '';
 $title      = $is_edit ? get_post_meta( $edit_id, '_customer_profession', true ) : '';
@@ -35,7 +39,7 @@ $thumb_url  = $has_thumb ? get_the_post_thumbnail_url( $edit_id, 'medium' ) : ''
     <div class="app-feed-container form-container-app">
         
         <?php if ( isset( $_GET['success'] ) && $_GET['success'] == 'updated' ) : ?>
-            <div class="alert-success-app">
+            <div class="alert-success-app" role="status" aria-live="polite">
                 <div class="alert-icon">✓</div>
                 <div class="alert-text">
                     <strong>Pembaruan Berhasil Dikirim!</strong><br>
@@ -43,17 +47,39 @@ $thumb_url  = $has_thumb ? get_the_post_thumbnail_url( $edit_id, 'medium' ) : ''
                 </div>
             </div>
         <?php elseif ( isset( $_GET['success'] ) && $_GET['success'] == 'true' ) : ?>
-            <div class="alert-success-app">
+            <div class="alert-success-app" role="status" aria-live="polite">
                 <div class="alert-icon">✓</div>
                 <div class="alert-text">
                     <strong>Terima kasih!</strong><br>
                     Ulasan Anda telah kami terima dan akan melalui proses moderasi sebelum ditayangkan.
+                    <?php
+                    $new_tid   = isset( $_GET['tid'] ) ? intval( $_GET['tid'] ) : 0;
+                    $new_token = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : '';
+                    if ( $new_tid > 0 && '' !== $new_token ) :
+                        $personal_edit_url = add_query_arg(
+                            array(
+                                'edit'  => $new_tid,
+                                'token' => $new_token,
+                            ),
+                            site_url( '/submit-testimoni/' )
+                        );
+                    ?>
+                        <div style="margin-top: 10px; padding: 10px 12px; background: rgba(255,255,255,0.7); border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; font-size: 0.85rem;">
+                            <strong>Simpan Tautan Edit Pribadi Anda:</strong><br>
+                            Jika ada kesalahan ketik atau ingin mengganti foto, gunakan tautan ini (tidak perlu kirim ulang):<br>
+                            <a href="<?php echo esc_url( $personal_edit_url ); ?>" style="word-break: break-all; font-weight: 600;"><?php echo esc_html( $personal_edit_url ); ?></a>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         <?php endif; ?>
 
+        <?php if ( $edit_denied ) : ?>
+            <div class="alert-error-app" role="alert" aria-live="polite">Tautan edit tidak valid atau Anda tidak memiliki izin untuk mengubah ulasan ini. Gunakan tautan edit pribadi yang diberikan saat mengirim ulasan.</div>
+        <?php endif; ?>
+
         <?php if ( isset( $_GET['err'] ) ) : ?>
-            <div class="alert-error-app">Mohon lengkapi semua bidang yang wajib diisi.</div>
+            <div class="alert-error-app" role="alert" aria-live="polite">Mohon lengkapi semua bidang yang wajib diisi.</div>
         <?php endif; ?>
 
         <?php if ( $is_edit ) : ?>
@@ -106,6 +132,7 @@ $thumb_url  = $has_thumb ? get_the_post_thumbnail_url( $edit_id, 'medium' ) : ''
                     <input type="hidden" name="action" value="submit_testimoni_action">
                     <?php if ( $is_edit ) : ?>
                         <input type="hidden" name="edit_post_id" value="<?php echo esc_attr( $edit_id ); ?>">
+                        <input type="hidden" name="edit_token" value="<?php echo esc_attr( $edit_token ); ?>">
                     <?php endif; ?>
                     <!-- Nonce CSRF diisi oleh JS sebelum submit (kompatibel dengan cache plugin) -->
                     <input type="hidden" name="_cc_nonce" id="cc_form_nonce" value="">
@@ -118,17 +145,17 @@ $thumb_url  = $has_thumb ? get_the_post_thumbnail_url( $edit_id, 'medium' ) : ''
                     
                     <div class="form-group-app">
                         <label for="client_name">Nama Lengkap <span class="req">*</span></label>
-                        <input type="text" id="client_name" name="client_name" class="form-control" required placeholder="Cth: Budi Santoso" value="<?php echo esc_attr( $name ); ?>">
+                        <input type="text" id="client_name" name="client_name" class="form-control" required autocomplete="name" placeholder="Cth: Budi Santoso" value="<?php echo esc_attr( $name ); ?>">
                     </div>
 
                     <div class="form-group-app">
                         <label for="client_title">Pekerjaan / Jabatan <span class="req">*</span></label>
-                        <input type="text" id="client_title" name="client_title" class="form-control" required placeholder="Cth: Penulis Buku, C.E.O" value="<?php echo esc_attr( $title ); ?>">
+                        <input type="text" id="client_title" name="client_title" class="form-control" required autocomplete="organization-title" placeholder="Cth: Penulis Buku, C.E.O" value="<?php echo esc_attr( $title ); ?>">
                     </div>
 
                     <div class="form-group-app">
                         <label for="client_city">Kota Asal <span class="req">*</span></label>
-                        <input type="text" id="client_city" name="client_city" class="form-control" required placeholder="Cth: Jakarta, Surabaya" value="<?php echo esc_attr( $city ); ?>">
+                        <input type="text" id="client_city" name="client_city" class="form-control" required autocomplete="address-level2" placeholder="Cth: Jakarta, Surabaya" value="<?php echo esc_attr( $city ); ?>">
                     </div>
 
                     <div class="form-group-app">
@@ -146,7 +173,7 @@ $thumb_url  = $has_thumb ? get_the_post_thumbnail_url( $edit_id, 'medium' ) : ''
 
                     <div class="form-group-app">
                         <label for="client_review">Detail Ulasan <span class="req">*</span></label>
-                        <textarea id="client_review" name="client_review" class="form-control" rows="5" required placeholder="Ceritakan pengalaman memuaskan Anda..."><?php echo esc_textarea( $review ); ?></textarea>
+                        <textarea id="client_review" name="client_review" class="form-control" rows="5" required placeholder="Ceritakan pengalaman memuaskan Anda…"><?php echo esc_textarea( $review ); ?></textarea>
                     </div>
 
                     <div class="form-group-app">

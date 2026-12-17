@@ -19,7 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Ganti 'masuk' dengan kata lain jika ingin lebih rahasia.
  */
 function cc_get_login_slug() {
-    return 'masuk';
+    $slug = function_exists( 'cc_get' ) ? sanitize_title( cc_get( 'custom_login_slug', 'masuk' ) ) : 'masuk';
+    return ! empty( $slug ) ? $slug : 'masuk';
 }
 
 /**
@@ -57,6 +58,19 @@ function cc_handle_custom_login_redirect() {
     }
 }
 
+// Hapus token login sementara hanya ketika login benar-benar berhasil (agar retry password salah tidak langsung 404)
+add_action( 'wp_login', function () {
+    $token = '';
+    if ( isset( $_GET['cc_token'] ) ) {
+        $token = sanitize_text_field( wp_unslash( $_GET['cc_token'] ) );
+    } elseif ( isset( $_COOKIE['cc_login_access'] ) ) {
+        $token = sanitize_text_field( wp_unslash( $_COOKIE['cc_login_access'] ) );
+    }
+    if ( ! empty( $token ) ) {
+        delete_transient( 'cc_login_token_' . $token );
+    }
+} );
+
 /**
  * Blokir akses langsung ke wp-login.php jika tidak membawa token valid (GET maupun POST).
  */
@@ -86,10 +100,6 @@ function cc_protect_login_page() {
         $transient_key = 'cc_login_token_' . $submitted_token;
         if ( get_transient( $transient_key ) ) {
             $token_valid = true;
-            // Hapus token & cookie setelah proses POST login selesai dipicu
-            if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
-                delete_transient( $transient_key );
-            }
         }
     }
 
@@ -117,6 +127,19 @@ function cc_protect_login_page() {
     }
 }
 
+// Hapus token login sementara hanya ketika login benar-benar berhasil (agar retry password salah tidak langsung 404)
+add_action( 'wp_login', function () {
+    $token = '';
+    if ( isset( $_GET['cc_token'] ) ) {
+        $token = sanitize_text_field( wp_unslash( $_GET['cc_token'] ) );
+    } elseif ( isset( $_COOKIE['cc_login_access'] ) ) {
+        $token = sanitize_text_field( wp_unslash( $_COOKIE['cc_login_access'] ) );
+    }
+    if ( ! empty( $token ) ) {
+        delete_transient( 'cc_login_token_' . $token );
+    }
+} );
+
 /* --------------------------------------------------------------------------
  * 2. Login Error Masking (Keamanan Akun)
  * ---------------------------------------------------------------------- */
@@ -138,74 +161,33 @@ function cc_disable_user_enumeration() {
     }
 }
 
-/* 
-// Blokir Rest API User Endpoints (Untuk User Non-Admin, kecuali jika mengakses data dirinya sendiri)
+// Hapus token login sementara hanya ketika login benar-benar berhasil (agar retry password salah tidak langsung 404)
+add_action( 'wp_login', function () {
+    $token = '';
+    if ( isset( $_GET['cc_token'] ) ) {
+        $token = sanitize_text_field( wp_unslash( $_GET['cc_token'] ) );
+    } elseif ( isset( $_COOKIE['cc_login_access'] ) ) {
+        $token = sanitize_text_field( wp_unslash( $_COOKIE['cc_login_access'] ) );
+    }
+    if ( ! empty( $token ) ) {
+        delete_transient( 'cc_login_token_' . $token );
+    }
+} );
+
+// Blokir Rest API User Endpoints untuk User Non-Admin (mencegah enumerasi username)
 add_filter( 'rest_prepare_user', function( $response, $user, $request ) {
     if ( ! current_user_can( 'manage_options' ) && (int) get_current_user_id() !== (int) $user->ID ) {
         return new WP_Error( 'rest_cannot_read', __( 'Anda tidak memiliki akses.', 'crediblecompany' ), array( 'status' => 403 ) );
     }
     return $response;
 }, 10, 3 );
-*/
 
 /* --------------------------------------------------------------------------
- * 4. Admin White-labeling (Professional Branding)
+ * 4. Admin White-labeling
+ *    Catatan: Styling halaman login & pembersihan admin bar/dashboard ditangani
+ *    secara terkontrol oleh theme (inc/admin-theme-engine.php & inc/admin-whitelabel.php)
+ *    berdasarkan pengaturan Customizer `cc_enable_admin_theme`.
  * ---------------------------------------------------------------------- */
-
-// 1. Custom Login Branding (Logo & Style)
-add_action( 'login_enqueue_scripts', 'cc_custom_login_branding' );
-function cc_custom_login_branding() {
-    $logo_url = '';
-    if ( has_custom_logo() ) {
-        $logo_id = get_theme_mod( 'custom_logo' );
-        $logo_data = wp_get_attachment_image_src( $logo_id, 'full' );
-        $logo_url = $logo_data[0];
-    }
-    ?>
-    <style type="text/css">
-        #login h1 a, .login h1 a {
-            background-image: url(<?php echo esc_url( $logo_url ); ?>);
-            background-size: contain;
-            width: 100%;
-            height: 80px;
-            margin-bottom: 20px;
-        }
-        body.login { background: #f8fafc; }
-        .login #login_error, .login .message, .login .success { border-left-color: #d4af37; border-radius: 8px; }
-        .login form { border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); border: none; }
-        .wp-core-ui .button-primary { background: #000; border-color: #000; transition: all 0.3s; padding: 0 20px; border-radius: 6px; }
-        .wp-core-ui .button-primary:hover { background: #d4af37; border-color: #d4af37; color: #000; }
-    </style>
-    <?php
-}
-
-// Ganti link logo login ke Beranda
-add_filter( 'login_headerurl', function() { return home_url(); } );
-add_filter( 'login_headertext', function() { return get_bloginfo( 'name' ); } );
-
-
-
-// 3. Toolbar Cleaning (Hapus Logo WP)
-add_action( 'wp_before_admin_bar_render', 'cc_remove_wp_logo_admin_bar', 0 );
-function cc_remove_wp_logo_admin_bar() {
-    global $wp_admin_bar;
-    $wp_admin_bar->remove_menu( 'wp-logo' );
-    $wp_admin_bar->remove_menu( 'about' );
-    $wp_admin_bar->remove_menu( 'wporg' );
-    $wp_admin_bar->remove_menu( 'documentation' );
-    $wp_admin_bar->remove_menu( 'support-forums' );
-    $wp_admin_bar->remove_menu( 'feedback' );
-}
-
-// 4. Clean Admin Menu (Sembunyikan Menu Tak Perlu)
-add_action( 'admin_menu', 'cc_clean_admin_menu' );
-function cc_clean_admin_menu() {
-    // Sembunyikan komentar jika tidak dipakai
-    // remove_menu_page( 'edit-comments.php' );
-    
-    // Sembunyikan Dashboard asli (bisa membingungkan klien)
-    // remove_menu_page( 'index.php' ); 
-}
 
 /**
  * Mengecek apakah website menggunakan HTTPS (secara langsung atau di balik reverse proxy).
@@ -248,4 +230,17 @@ function cc_add_csp_upgrade_insecure() {
         echo '<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">' . "\n";
     }
 }
+
+// Hapus token login sementara hanya ketika login benar-benar berhasil (agar retry password salah tidak langsung 404)
+add_action( 'wp_login', function () {
+    $token = '';
+    if ( isset( $_GET['cc_token'] ) ) {
+        $token = sanitize_text_field( wp_unslash( $_GET['cc_token'] ) );
+    } elseif ( isset( $_COOKIE['cc_login_access'] ) ) {
+        $token = sanitize_text_field( wp_unslash( $_COOKIE['cc_login_access'] ) );
+    }
+    if ( ! empty( $token ) ) {
+        delete_transient( 'cc_login_token_' . $token );
+    }
+} );
 

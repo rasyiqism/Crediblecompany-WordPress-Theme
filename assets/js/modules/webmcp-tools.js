@@ -41,6 +41,27 @@
         }
     }
 
+    async function callMcpTool(name, args) {
+        if (!data.mcpEndpoint) {
+            return null;
+        }
+        var res = await fetch(data.mcpEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                jsonrpc: '2.0',
+                id: 1,
+                method: 'tools/call',
+                params: {
+                    name: name,
+                    arguments: args || {}
+                }
+            })
+        });
+        var json = await res.json();
+        return (json && json.result) ? json.result : null;
+    }
+
     safeRegister({
         name: 'search_site_content',
         description: 'Search published articles, pages, books, and testimonials on the website by keyword.',
@@ -65,24 +86,9 @@
                 return toTextResult({ error: 'Missing required parameter: query' });
             }
 
-            if (data.mcpEndpoint) {
-                var res = await fetch(data.mcpEndpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        jsonrpc: '2.0',
-                        id: 1,
-                        method: 'tools/call',
-                        params: {
-                            name: 'search_site_content',
-                            arguments: { query: query, limit: limit }
-                        }
-                    })
-                });
-                var json = await res.json();
-                if (json && json.result) {
-                    return json.result;
-                }
+            var mcpResult = await callMcpTool('search_site_content', { query: query, limit: limit });
+            if (mcpResult) {
+                return mcpResult;
             }
 
             if (data.searchRestUrl) {
@@ -109,6 +115,12 @@
             }
         },
         execute: async function (args) {
+            if (!Array.isArray(data.packages)) {
+                var remote = await callMcpTool('get_publishing_packages', args);
+                if (remote) {
+                    return remote;
+                }
+            }
             var packages = Array.isArray(data.packages) ? data.packages.slice() : [];
             if (args && typeof args.max_price_idr === 'number') {
                 packages = packages.filter(function (pkg) {
@@ -123,13 +135,19 @@
     });
 
     safeRegister({
-        name: 'get_contact_and_business_info',
+        name: 'get_contact_info',
         description: 'Get official company contact details (email, phone, office address) and links to About, Contact, Terms, Privacy, and Pricing pages.',
         inputSchema: {
             type: 'object',
             properties: {}
         },
         execute: async function () {
+            if (!data.business) {
+                var remote = await callMcpTool('get_contact_info', {});
+                if (remote) {
+                    return remote;
+                }
+            }
             return toTextResult(data.business || {});
         }
     });
@@ -147,6 +165,12 @@
             }
         },
         execute: async function (args) {
+            if (!Array.isArray(data.faqs)) {
+                var remote = await callMcpTool('get_faqs', args);
+                if (remote) {
+                    return remote;
+                }
+            }
             var faqs = Array.isArray(data.faqs) ? data.faqs.slice() : [];
             var topic = args && args.topic ? String(args.topic).trim().toLowerCase() : '';
             if (topic) {

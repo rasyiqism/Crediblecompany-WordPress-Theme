@@ -23,17 +23,29 @@ get_header(); ?>
         get_template_part( 'template-parts/hero' );
     }
     get_template_part( 'template-parts/statistics' );
-    get_template_part( 'template-parts/about' );
-    get_template_part( 'template-parts/features' );
-    get_template_part( 'template-parts/pricing' );
+    if ( cc_get( 'about_enable', true ) ) {
+        get_template_part( 'template-parts/about' );
+    }
+    if ( cc_get( 'features_enable', true ) ) {
+        get_template_part( 'template-parts/features' );
+    }
+    if ( cc_get( 'pricing_enable', true ) ) {
+        get_template_part( 'template-parts/pricing' );
+    }
     get_template_part( 'template-parts/testimonials' );
-    get_template_part( 'template-parts/partners' );
+    if ( cc_get( 'mitra_enable', true ) ) {
+        get_template_part( 'template-parts/partners' );
+    }
     get_template_part( 'template-parts/books' );
     if ( cc_get( 'show_blog', true ) ) {
         get_template_part( 'template-parts/blog' );
     }
-    get_template_part( 'template-parts/faq' );
-    get_template_part( 'template-parts/cta' );
+    if ( cc_get( 'faq_enable', true ) ) {
+        get_template_part( 'template-parts/faq' );
+    }
+    if ( cc_get( 'cta_enable', true ) ) {
+        get_template_part( 'template-parts/cta' );
+    }
     ?>
 </div>
 

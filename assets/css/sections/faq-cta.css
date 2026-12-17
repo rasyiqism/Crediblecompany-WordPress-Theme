@@ -70,17 +70,30 @@
 }
 
 .faq-answer {
-    max-height: 0;
+    interpolate-size: allow-keywords;
+    height: 0;
     overflow: hidden;
-    transition: max-height 0.3s ease;
+    transition: height 0.3s ease, padding-bottom 0.3s ease;
     color: var(--cc-faq-answer-color, rgba(255, 255, 255, 0.85));
     font-size: 0.875rem;
     line-height: 1.7;
 }
 
 .faq-item.active .faq-answer {
-    max-height: 300px;
+    height: auto;
     padding-bottom: 1rem;
+}
+
+@supports not (interpolate-size: allow-keywords) {
+    .faq-answer {
+        height: auto;
+        max-height: 0;
+        transition: max-height 0.3s ease;
+    }
+
+    .faq-item.active .faq-answer {
+        max-height: 600px;
+    }
 }
 
 /* --------------------------------------------------------------------------

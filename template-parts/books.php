@@ -34,10 +34,12 @@ $books        = $product_repo->get_all( $books_limit, 0, ['orderby' => 'newest']
                 </a>
             <?php endforeach; ?>
         </div>
-        <?php 
-            $shop_page_id = get_option('owwc_page_shop_id');
-            $shop_url = $shop_page_id ? get_permalink($shop_page_id) : home_url('/shop/');
+        <?php if ( cc_get( 'books_btn_enable', true ) ) :
+            $custom_shop_url = trim( (string) cc_get( 'books_btn_url', '' ) );
+            $shop_page_id    = get_option( 'owwc_page_shop_id' );
+            $shop_url        = ! empty( $custom_shop_url ) ? $custom_shop_url : ( $shop_page_id ? get_permalink( $shop_page_id ) : home_url( '/shop/' ) );
         ?>
-        <a href="<?php echo esc_url( $shop_url ); ?>" class="btn btn-outline">Lihat Lainnya</a>
+        <a href="<?php echo esc_url( $shop_url ); ?>" class="btn btn-outline"><?php echo esc_html( cc_get( 'books_btn_text', 'Lihat Lainnya' ) ); ?></a>
+        <?php endif; ?>
     </div>
 </section>

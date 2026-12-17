@@ -30,8 +30,9 @@ get_header(); ?>
 
         <?php 
         // Generate TOC string
+        $show_toc        = cc_get( 'single_show_toc', true );
         $content_for_toc = apply_filters( 'the_content', get_the_content() );
-        $toc_html = cc_generate_toc_html( $content_for_toc ); 
+        $toc_html        = $show_toc ? cc_generate_toc_html( $content_for_toc ) : ''; 
         ?>
 
         <div class="single-page-layout layout-3-cols">
@@ -96,7 +97,10 @@ get_header(); ?>
                                 <span class="author-name"><?php the_author(); ?></span>
                             </div>
                             <div class="article-views">
-                                <span class="views-count">👁 <?php echo cc_get_post_views( get_the_ID() ); ?></span>
+                                <span class="views-count" style="display: inline-flex; align-items: center; gap: 4px;">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <?php echo cc_get_post_views( get_the_ID() ); ?>
+                                </span>
                             </div>
                         </div>
                     </header>
@@ -121,7 +125,7 @@ get_header(); ?>
                         ?>
                     </div>
                     
-                    <?php if ( function_exists('cc_social_share') ) cc_social_share(); ?>
+                    <?php if ( cc_get( 'single_show_share', true ) && function_exists('cc_social_share') ) cc_social_share(); ?>
 
                     <footer class="app-article-footer">
                         <?php $tags = get_the_tags(); if ( $tags ) : ?>
@@ -135,15 +139,19 @@ get_header(); ?>
 
                 </article>
 
+                <?php if ( cc_get( 'single_show_related', true ) ) :
+                    $related_title = cc_get( 'single_related_title', __( 'Artikel Terkait', 'crediblecompany' ) );
+                    $related_count = max( 1, min( 8, intval( cc_get( 'single_related_count', 4 ) ) ) );
+                ?>
                 <!-- Artikel Terkait Section (Desktop Only - Above Comments) -->
                 <div class="related-posts-section desktop-only" style="margin: 60px 0;">
-                    <h3 class="section-title-premium">Artikel Terkait</h3>
+                    <h3 class="section-title-premium"><?php echo esc_html( $related_title ); ?></h3>
                     <div class="testi-feed-container">
                         <div class="testi-related-grid">
                             <?php
                             // Gunakan helper untuk menghindari ORDER BY RAND() MySQL
                             $related_cat_ids     = ! empty( $categories ) ? array( $categories[0]->term_id ) : array();
-                            $related_query_desktop = cc_get_related_posts( get_the_ID(), $related_cat_ids, 4 );
+                            $related_query_desktop = cc_get_related_posts( get_the_ID(), $related_cat_ids, $related_count );
 
                             if ( $related_query_desktop->have_posts() ) :
                                 while ( $related_query_desktop->have_posts() ) : $related_query_desktop->the_post();
@@ -155,6 +163,7 @@ get_header(); ?>
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
                 
                 <?php
                 // Komentar
@@ -168,12 +177,12 @@ get_header(); ?>
             <aside class="single-sidebar sidebar-right desktop-only">
                 <?php if ( is_active_sidebar( 'sidebar-iklan' ) ) : ?>
                     <?php dynamic_sidebar( 'sidebar-iklan' ); ?>
-                <?php else : ?>
+                <?php elseif ( current_user_can( 'manage_options' ) ) : ?>
                     <div class="sidebar-widget widget-ad">
                         <div class="ad-placeholder" style="background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: 12px; height: 600px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; text-align: center; padding: 20px;">
                             <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom: 12px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
-                            <span style="font-weight: 600; font-size: 14px;">Ruang Iklan / Banner</span>
-                            <span style="font-size: 12px; margin-top: 4px;">Dapat diisi widget dinamis</span>
+                            <span style="font-weight: 600; font-size: 14px;">Ruang Iklan / Banner (Admin Preview)</span>
+                            <span style="font-size: 12px; margin-top: 4px;">Isi widget "Sidebar Iklan Artikel" di WP Admin</span>
                         </div>
                     </div>
                 <?php endif; ?>

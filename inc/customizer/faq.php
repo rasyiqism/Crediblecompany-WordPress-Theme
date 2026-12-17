@@ -13,6 +13,17 @@ add_action( 'customize_register', function( $wp_customize ) {
         'priority' => 100,
     ) );
 
+    $wp_customize->add_setting( 'cc_faq_enable', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_faq_enable', array(
+        'label'    => __( 'Tampilkan Seksi FAQ', 'crediblecompany' ),
+        'section'  => 'cc_faq_section',
+        'type'     => 'checkbox',
+        'priority' => 1,
+    ) );
+
     // Custom Control Class untuk Repeater JSON
     if ( class_exists( 'WP_Customize_Control' ) ) {
         class CC_FAQ_Repeater_Control extends WP_Customize_Control {

@@ -35,6 +35,7 @@ $bg_end        = get_theme_mod( 'cc_blog_hero_bg_end', '#a855f7' );
     </div>
 </div>
 
+<?php if ( cc_get( 'blog_show_search', true ) ) : ?>
 <div class="blog-search-container">
     <form role="search" method="get" class="blog-search-wrap" action="<?php echo esc_url( home_url( '/' ) ); ?>">
         <input type="search" placeholder="Cari artikel..." value="<?php echo get_search_query(); ?>" name="s" />
@@ -42,7 +43,9 @@ $bg_end        = get_theme_mod( 'cc_blog_hero_bg_end', '#a855f7' );
         <button type="submit">Cari</button>
     </form>
 </div>
+<?php endif; ?>
 
+<?php if ( cc_get( 'blog_show_categories', true ) ) : ?>
 <div class="blog-categories-pills">
     <a href="<?php echo esc_url( get_post_type_archive_link( 'post' ) ); ?>" class="pill-item <?php echo !isset($_GET['cat']) ? 'active' : ''; ?>">All</a>
     <?php
@@ -54,6 +57,7 @@ $bg_end        = get_theme_mod( 'cc_blog_hero_bg_end', '#a855f7' );
     endforeach;
     ?>
 </div>
+<?php endif; ?>
 
 <section class="app-main-content">
     <?php
@@ -77,7 +81,7 @@ $bg_end        = get_theme_mod( 'cc_blog_hero_bg_end', '#a855f7' );
     $blog_query = new WP_Query( $args );
 
     if ( $blog_query->have_posts() ) :
-        if ( 1 === $paged ) : ?>
+        if ( 1 === $paged && cc_get( 'blog_show_featured', true ) ) : ?>
             <div class="featured-post-container">
                 <?php
                 $blog_query->the_post(); // Ambil post pertama untuk featured
@@ -104,7 +108,7 @@ $bg_end        = get_theme_mod( 'cc_blog_hero_bg_end', '#a855f7' );
                         data-post-type="post"
                         data-orderby="<?php echo esc_attr( $orderby ); ?>"
                         data-cat="<?php echo esc_attr( $cat ); ?>">
-                    Muat Lebih Banyak
+                    <?php echo esc_html( cc_get( 'blog_loadmore_text', __( 'Muat Lebih Banyak', 'crediblecompany' ) ) ); ?>
                 </button>
             </div>
         <?php endif; ?>

@@ -13,6 +13,17 @@ add_action( 'customize_register', function( $wp_customize ) {
         'priority' => 110,
     ) );
 
+    $wp_customize->add_setting( 'cc_cta_enable', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_cta_enable', array(
+        'label'    => __( 'Tampilkan Seksi CTA', 'crediblecompany' ),
+        'section'  => 'cc_cta_section',
+        'type'     => 'checkbox',
+        'priority' => 1,
+    ) );
+
     // Pilihan Layout CTA
     $wp_customize->add_setting( 'cc_cta_layout', array(
         'default'           => 'centered',

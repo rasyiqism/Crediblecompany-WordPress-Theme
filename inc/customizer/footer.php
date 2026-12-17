@@ -25,6 +25,18 @@ add_action( 'customize_register', function( $wp_customize ) {
         'type'        => 'textarea',
     ) );
 
+    /* --- Daftar Nomor WhatsApp di Footer (Bisa Lebih Dari 1) --- */
+    $wp_customize->add_setting( 'cc_footer_wa_numbers', array(
+        'default'           => '',
+        'sanitize_callback' => 'sanitize_textarea_field',
+    ) );
+    $wp_customize->add_control( 'cc_footer_wa_numbers', array(
+        'label'       => __( 'Nomor WhatsApp di Footer (Bisa > 1)', 'crediblecompany' ),
+        'description' => __( 'Masukkan 1 nomor per baris. Mendukung format "Label | 6281234567890" atau langsung "6281234567890".', 'crediblecompany' ),
+        'section'     => 'cc_footer_section',
+        'type'        => 'textarea',
+    ) );
+
     /* --- Teks Hak Cipta --- */
     $wp_customize->add_setting( 'cc_footer_copyright', array(
         'default'           => 'Credible Company.',
@@ -34,6 +46,46 @@ add_action( 'customize_register', function( $wp_customize ) {
         'label'   => __( 'Teks Hak Cipta', 'crediblecompany' ),
         'section' => 'cc_footer_section',
         'type'    => 'text',
+    ) );
+
+    $wp_customize->add_setting( 'cc_footer_copyright_suffix', array(
+        'default'           => 'All Rights Reserved.',
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+    $wp_customize->add_control( 'cc_footer_copyright_suffix', array(
+        'label'   => __( 'Akhiran Teks Hak Cipta', 'crediblecompany' ),
+        'section' => 'cc_footer_section',
+        'type'    => 'text',
+    ) );
+
+    $wp_customize->add_setting( 'cc_footer_social_label', array(
+        'default'           => 'Eksplor:',
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+    $wp_customize->add_control( 'cc_footer_social_label', array(
+        'label'   => __( 'Label Sosial Media Footer', 'crediblecompany' ),
+        'section' => 'cc_footer_section',
+        'type'    => 'text',
+    ) );
+
+    $wp_customize->add_setting( 'cc_footer_show_stats', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_footer_show_stats', array(
+        'label'   => __( 'Tampilkan Kartu Statistik Pengunjung', 'crediblecompany' ),
+        'section' => 'cc_footer_section',
+        'type'    => 'checkbox',
+    ) );
+
+    $wp_customize->add_setting( 'cc_footer_show_middle', array(
+        'default'           => true,
+        'sanitize_callback' => 'cc_sanitize_checkbox',
+    ) );
+    $wp_customize->add_control( 'cc_footer_show_middle', array(
+        'label'   => __( 'Tampilkan Baris Alamat & Kontak', 'crediblecompany' ),
+        'section' => 'cc_footer_section',
+        'type'    => 'checkbox',
     ) );
 
     // Pengaturan Warna Section Footer

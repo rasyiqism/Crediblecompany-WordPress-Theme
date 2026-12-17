@@ -25,7 +25,10 @@
 
                 <!-- Eksplor (Social Media Version Lama) -->
                 <div class="footer-social <?php echo cc_get( 'footer_social_brand_colors', true ) ? 'social-brand-mode' : 'social-custom-mode'; ?>">
-                    <span class="footer-social-label">Eksplor:</span>
+                    <?php $social_label = cc_get( 'footer_social_label', 'Eksplor:' ); ?>
+                    <?php if ( ! empty( $social_label ) ) : ?>
+                        <span class="footer-social-label"><?php echo esc_html( $social_label ); ?></span>
+                    <?php endif; ?>
                     <?php
                     $social_fb = cc_get( 'social_facebook', '#' );
                     $social_tw = cc_get( 'social_twitter', '#' );
@@ -55,6 +58,7 @@
                 </div>
 
                 <!-- Stats Widget -->
+                <?php if ( cc_get( 'footer_show_stats', true ) ) : ?>
                 <div class="footer-stats">
                     <div class="stats-card">
                         <span class="stats-icon">
@@ -67,9 +71,11 @@
                         <span class="stats-text"><?php echo number_format($total_views); ?> total views, <?php echo number_format($views_today); ?> views today</span>
                     </div>
                 </div>
+                <?php endif; ?>
             </div>
         </div>
 
+        <?php if ( cc_get( 'footer_show_middle', true ) ) : ?>
         <!-- Row 2: Alamat & Kontak Machine-Readable (White BG) -->
         <div class="footer-middle">
             <div class="container container--narrow">
@@ -92,9 +98,42 @@
                     <a href="<?php echo esc_url( 'tel:' . $company_tel ); ?>" class="footer-contact-link">
                         <?php echo esc_html( $company_phone ); ?>
                     </a>
+                    <?php
+                    $footer_wa_raw = trim( (string) cc_get( 'footer_wa_numbers', '' ) );
+                    if ( '' !== $footer_wa_raw ) :
+                        $wa_lines = preg_split( '/\r\n|\r|\n/', $footer_wa_raw );
+                        foreach ( $wa_lines as $wa_line ) :
+                            $wa_line = trim( $wa_line );
+                            if ( '' === $wa_line ) {
+                                continue;
+                            }
+                            if ( false !== strpos( $wa_line, '|' ) ) {
+                                list( $wa_label, $wa_num_raw ) = array_map( 'trim', explode( '|', $wa_line, 2 ) );
+                            } else {
+                                $wa_label   = '';
+                                $wa_num_raw = $wa_line;
+                            }
+                            $wa_digits = preg_replace( '/[^0-9]/', '', $wa_num_raw );
+                            if ( '' === $wa_digits ) {
+                                continue;
+                            }
+                            if ( 0 === strpos( $wa_digits, '0' ) ) {
+                                $wa_digits = '62' . substr( $wa_digits, 1 );
+                            }
+                            $wa_display = '' !== $wa_label ? $wa_label . ' (+' . $wa_digits . ')' : 'WA: +' . $wa_digits;
+                            ?>
+                            <span class="footer-contact-sep" aria-hidden="true">•</span>
+                            <a href="<?php echo esc_url( 'https://wa.me/' . $wa_digits ); ?>" class="footer-contact-link" target="_blank" rel="noopener noreferrer">
+                                <?php echo esc_html( $wa_display ); ?>
+                            </a>
+                            <?php
+                        endforeach;
+                    endif;
+                    ?>
                 </div>
             </div>
         </div>
+        <?php endif; ?>
 
         <!-- Row 3: Bottom (Copyright & Menu) -->
         <div class="footer-bottom">
@@ -125,6 +164,9 @@
                     );
 
                     foreach ( $required_footer_links as $item ) {
+                        if ( empty( $item['url'] ) ) {
+                            continue;
+                        }
                         $item_path = trim( (string) wp_parse_url( $item['url'], PHP_URL_PATH ), '/' );
                         $already   = ! empty( $menu_html ) && (
                             false !== stripos( $menu_html, $item['url'] ) ||
@@ -140,7 +182,7 @@
 
                 <!-- Copyright -->
                 <div class="footer-copyright">
-                    &copy; <?php echo date( 'Y' ); ?> <?php cc_e( 'footer_copyright', 'Credible Company.' ); ?> All Rights Reserved.
+                    &copy; <?php echo date( 'Y' ); ?> <?php cc_e( 'footer_copyright', 'Credible Company.' ); ?> <?php echo esc_html( cc_get( 'footer_copyright_suffix', 'All Rights Reserved.' ) ); ?>
                 </div>
             </div>
         </div>
@@ -153,21 +195,31 @@
  * Floating WhatsApp Chat Button.
  * Hanya ditampilkan jika nomor WA diisi di Customizer > Social Media.
  */
-$wa_number  = cc_get( 'whatsapp_number', '' );
-$wa_message = cc_get( 'whatsapp_message', cc_get_default_wa_message() );
+$wa_enable         = cc_get( 'whatsapp_enable', true );
+$wa_number         = cc_get( 'whatsapp_number', '' );
+$wa_message        = cc_get( 'whatsapp_message', cc_get_default_wa_message() );
+$wa_label          = cc_get( 'whatsapp_label', 'Chat via WhatsApp' );
+$wa_show_on_single = cc_get( 'whatsapp_show_on_single', false );
+$wa_position       = cc_get( 'whatsapp_position', 'right' );
+$wa_bg_color       = cc_get( 'whatsapp_bg_color', '#25d366' );
+$is_owwc_product   = ! empty( get_query_var( 'owwc_product_slug' ) );
 
-if ( ! empty( $wa_number ) && ! is_single() ) :
+if ( $wa_enable && ! empty( $wa_number ) && ! $is_owwc_product && ( $wa_show_on_single || ! is_single() ) ) :
     // Bersihkan nomor dari karakter non-digit
     $wa_number_clean = preg_replace( '/[^0-9]/', '', $wa_number );
-    $wa_url = 'https://wa.me/' . $wa_number_clean . '?text=' . rawurlencode( $wa_message );
+    $wa_url          = 'https://wa.me/' . $wa_number_clean . '?text=' . rawurlencode( $wa_message );
+    $wa_pos_class    = ( 'left' === $wa_position ) ? ' floating-whatsapp--left' : '';
 ?>
-<div class="floating-whatsapp" id="floating-whatsapp">
-    <span class="floating-whatsapp__label">Chat via WhatsApp</span>
+<div class="floating-whatsapp<?php echo esc_attr( $wa_pos_class ); ?>" id="floating-whatsapp">
+    <?php if ( ! empty( $wa_label ) ) : ?>
+        <span class="floating-whatsapp__label"><?php echo esc_html( $wa_label ); ?></span>
+    <?php endif; ?>
     <a href="<?php echo esc_url( cc_dynamic_wa_url( $wa_url ) ); ?>"
        class="floating-whatsapp__btn"
+       style="background-color: <?php echo esc_attr( $wa_bg_color ); ?>;"
        target="_blank"
        rel="noopener noreferrer"
-       aria-label="Chat WhatsApp">
+       aria-label="<?php echo esc_attr( $wa_label ?: 'Chat WhatsApp' ); ?>">
         <!-- Ikon WhatsApp (SVG resmi) -->
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>

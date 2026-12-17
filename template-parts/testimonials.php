@@ -43,9 +43,9 @@ $testi_query = new WP_Query( array(
             </div>
 
             <!-- Tombol Lihat Lagi -->
-            <?php if ( get_post_type_archive_link( 'testimoni' ) ) : ?>
+            <?php if ( cc_get( 'testimonials_btn_enable', true ) && get_post_type_archive_link( 'testimoni' ) ) : ?>
                 <a href="<?php echo esc_url( get_post_type_archive_link( 'testimoni' ) ); ?>" class="btn btn-outline">
-                    Lihat Lagi
+                    <?php echo esc_html( cc_get( 'testimonials_btn_text', 'Lihat Lagi' ) ); ?>
                 </a>
             <?php endif; ?>
         <?php else : ?>
