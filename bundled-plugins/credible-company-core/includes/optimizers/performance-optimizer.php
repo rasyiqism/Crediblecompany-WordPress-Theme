@@ -161,7 +161,7 @@ function cc_defer_scripts( $tag, $handle, $src ) {
 add_filter( 'the_content', 'cc_lazy_load_iframes' );
 function cc_lazy_load_iframes( $content ) {
     if ( ! is_admin() ) {
-        $content = str_replace( '<iframe', '<iframe loading="lazy"', $content );
+        $content = preg_replace( '/<iframe(?![^>]*\bloading=)/i', '<iframe loading="lazy"', $content );
     }
     return $content;
 }
@@ -260,9 +260,18 @@ function cc_auto_page_cache_start() {
     $owwc_dynamic_pages = array_filter( array(
         intval( get_option( 'owwc_page_cart_id', 0 ) ),
         intval( get_option( 'owwc_page_checkout_id', 0 ) ),
-        intval( get_option( 'owwc_page_account_id', 0 ) ),
+        intval( get_option( 'owwc_page_myaccount_id', 0 ) ),
     ) );
     $is_owwc_dynamic = ! empty( $owwc_dynamic_pages ) && is_page( $owwc_dynamic_pages );
+
+    $has_postpass_cookie = false;
+    foreach ( array_keys( $_COOKIE ) as $cookie_name ) {
+        if ( 0 === strpos( $cookie_name, 'wp-postpass_' ) ) {
+            $has_postpass_cookie = true;
+            break;
+        }
+    }
+    $is_password_protected = ( is_singular() && post_password_required() ) || $has_postpass_cookie;
 
     if (
         'GET' !== $method ||
@@ -278,6 +287,7 @@ function cc_auto_page_cache_start() {
         is_search() ||
         $is_machine ||
         $is_owwc_dynamic ||
+        $is_password_protected ||
         isset( $_GET['ref'] ) ||
         is_page_template( 'templates/page-submit-testimoni.php' ) ||
         is_page_template( 'page-submit-testimoni.php' )
@@ -308,8 +318,9 @@ function cc_auto_page_cache_start() {
         }
     }
 
-    // Cache key dikombinasikan dengan host, ID marketer aktif, dan device type
-    $cache_key  = md5( $host_key . '|' . $path . $query_str . '_' . $marketer_id . '_' . $device_key );
+    // Cache key dikombinasikan dengan skema, host, ID marketer aktif, dan device type
+    $scheme_key = is_ssl() ? 'https' : 'http';
+    $cache_key  = md5( $scheme_key . '|' . $host_key . '|' . $path . $query_str . '_' . $marketer_id . '_' . $device_key );
     $cache_file = $cache_dir . $cache_key . '.html';
 
     // Buat folder jika belum ada
@@ -363,9 +374,16 @@ function cc_clear_all_page_cache( $post_id = 0 ) {
 }
 add_action( 'customize_save_after', 'cc_clear_all_page_cache' );
 add_action( 'save_post', 'cc_clear_all_page_cache' );
+add_action( 'delete_post', 'cc_clear_all_page_cache' );
+add_action( 'trashed_post', 'cc_clear_all_page_cache' );
+add_action( 'wp_update_nav_menu', 'cc_clear_all_page_cache' );
+add_action( 'transition_comment_status', 'cc_clear_all_page_cache' );
 add_action( 'activated_plugin', 'cc_clear_all_page_cache' );
 add_action( 'deactivated_plugin', 'cc_clear_all_page_cache' );
 add_action( 'switch_theme', 'cc_clear_all_page_cache' );
+add_action( 'owwc_product_saved', 'cc_clear_all_page_cache' );
+add_action( 'owwc_product_deleted', 'cc_clear_all_page_cache' );
+add_action( 'owwc_review_saved', 'cc_clear_all_page_cache' );
 
 /* --------------------------------------------------------------------------
  * 7. Media Storage Optimization (Hemat Disk Space Tanpa Mematikan Responsive Sizes)

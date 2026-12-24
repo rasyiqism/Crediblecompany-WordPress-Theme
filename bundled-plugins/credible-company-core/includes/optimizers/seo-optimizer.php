@@ -106,13 +106,20 @@ function cc_advanced_seo_meta() {
     if ( ! empty( $image ) ) {
         $image_url = esc_url( $image );
         echo '<meta property="og:image" content="' . $image_url . '">' . "\n";
-        echo '<meta property="og:image:secure_url" content="' . $image_url . '">' . "\n";
+        if ( 0 === stripos( $image, 'https://' ) ) {
+            echo '<meta property="og:image:secure_url" content="' . $image_url . '">' . "\n";
+        }
         
-        // Detect image type roughly
-        $ext = pathinfo( $image, PATHINFO_EXTENSION );
-        if ( in_array( $ext, ['jpg', 'jpeg'] ) ) echo '<meta property="og:image:type" content="image/jpeg">' . "\n";
-        elseif ( $ext === 'png' ) echo '<meta property="og:image:type" content="image/png">' . "\n";
-        elseif ( $ext === 'webp' ) echo '<meta property="og:image:type" content="image/webp">' . "\n";
+        // Detect image type safely from URL path (case-insensitive)
+        $path = (string) wp_parse_url( $image, PHP_URL_PATH );
+        $ext  = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+        if ( in_array( $ext, array( 'jpg', 'jpeg' ), true ) ) {
+            echo '<meta property="og:image:type" content="image/jpeg">' . "\n";
+        } elseif ( 'png' === $ext ) {
+            echo '<meta property="og:image:type" content="image/png">' . "\n";
+        } elseif ( 'webp' === $ext ) {
+            echo '<meta property="og:image:type" content="image/webp">' . "\n";
+        }
     }
 }
 
@@ -501,8 +508,8 @@ function cc_update_featured_image_meta( $post_id ) {
             update_post_meta( $thumbnail_id, '_wp_attachment_image_alt', $post_title );
         }
 
-        // Perbarui judul jika berbeda
-        if ( get_the_title( $thumbnail_id ) !== $post_title ) {
+        // Perbarui judul hanya jika kosong
+        if ( '' === trim( (string) get_the_title( $thumbnail_id ) ) ) {
             $update_data['post_title'] = $post_title;
         }
         

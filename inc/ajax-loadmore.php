@@ -87,9 +87,16 @@ function cc_filter_testimoni_search_clauses( $clauses, $query ) {
             if ( ! empty( $search_term ) ) {
                 $like = '%' . $wpdb->esc_like( $search_term ) . '%';
                 $clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS cc_pm_cname ON ({$wpdb->posts}.ID = cc_pm_cname.post_id AND cc_pm_cname.meta_key = '_customer_name') ";
-                $clauses['where'] = preg_replace(
+                $replacement_sql  = $wpdb->prepare(
+                    "({$wpdb->posts}.post_title LIKE %s OR cc_pm_cname.meta_value LIKE %s)",
+                    $like,
+                    $like
+                );
+                $clauses['where'] = preg_replace_callback(
                     "/\({$wpdb->posts}\.post_title\s+LIKE\s*'[^\']+'\)/i",
-                    "({$wpdb->posts}.post_title LIKE '{$like}' OR cc_pm_cname.meta_value LIKE '{$like}')",
+                    static function () use ( $replacement_sql ) {
+                        return $replacement_sql;
+                    },
                     $clauses['where'],
                     1
                 );

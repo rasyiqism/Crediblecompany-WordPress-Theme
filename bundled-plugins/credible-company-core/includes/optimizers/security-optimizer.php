@@ -103,11 +103,13 @@ function cc_protect_login_page() {
         }
     }
 
-    $is_action = isset( $_GET['action'] ) && in_array( $_GET['action'], array( 'logout', 'lostpassword', 'rp', 'resetpass', 'confirm_admin_email' ), true );
-    $is_state  = isset( $_GET['loggedout'] ) || isset( $_GET['checkemail'] ) || isset( $_GET['registration'] );
+    // Hanya izinkan aksi logout/konfirmasi/reset password valid tanpa token; jangan biarkan ?loggedout=1 / ?checkemail=1 / ?registration=1 membuka form login.
+    $action    = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
+    $is_action = in_array( $action, array( 'logout', 'confirm_admin_email' ), true )
+        || ( in_array( $action, array( 'rp', 'resetpass' ), true ) && ! empty( $_GET['key'] ) && ! empty( $_GET['login'] ) );
 
     // Jika mencoba akses langsung tanpa token valid, lempar ke 404
-    if ( ! $token_valid && ! $is_action && ! $is_state ) {
+    if ( ! $token_valid && ! $is_action ) {
         global $wp_query;
         $wp_query->set_404();
         status_header( 404 );
@@ -127,19 +129,6 @@ function cc_protect_login_page() {
     }
 }
 
-// Hapus token login sementara hanya ketika login benar-benar berhasil (agar retry password salah tidak langsung 404)
-add_action( 'wp_login', function () {
-    $token = '';
-    if ( isset( $_GET['cc_token'] ) ) {
-        $token = sanitize_text_field( wp_unslash( $_GET['cc_token'] ) );
-    } elseif ( isset( $_COOKIE['cc_login_access'] ) ) {
-        $token = sanitize_text_field( wp_unslash( $_COOKIE['cc_login_access'] ) );
-    }
-    if ( ! empty( $token ) ) {
-        delete_transient( 'cc_login_token_' . $token );
-    }
-} );
-
 /* --------------------------------------------------------------------------
  * 2. Login Error Masking (Keamanan Akun)
  * ---------------------------------------------------------------------- */
@@ -153,26 +142,13 @@ function cc_mask_login_errors() {
  * 3. Proteksi User Enumeration (Cegah Pencarian Username)
  * ---------------------------------------------------------------------- */
 
-add_action( 'template_redirect', 'cc_disable_user_enumeration' );
+add_action( 'template_redirect', 'cc_disable_user_enumeration', 1 );
 function cc_disable_user_enumeration() {
     if ( ! is_admin() && isset( $_GET['author'] ) ) {
         wp_safe_redirect( home_url(), 301 );
         exit;
     }
 }
-
-// Hapus token login sementara hanya ketika login benar-benar berhasil (agar retry password salah tidak langsung 404)
-add_action( 'wp_login', function () {
-    $token = '';
-    if ( isset( $_GET['cc_token'] ) ) {
-        $token = sanitize_text_field( wp_unslash( $_GET['cc_token'] ) );
-    } elseif ( isset( $_COOKIE['cc_login_access'] ) ) {
-        $token = sanitize_text_field( wp_unslash( $_COOKIE['cc_login_access'] ) );
-    }
-    if ( ! empty( $token ) ) {
-        delete_transient( 'cc_login_token_' . $token );
-    }
-} );
 
 // Blokir Rest API User Endpoints untuk User Non-Admin (mencegah enumerasi username)
 add_filter( 'rest_prepare_user', function( $response, $user, $request ) {
@@ -230,17 +206,4 @@ function cc_add_csp_upgrade_insecure() {
         echo '<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">' . "\n";
     }
 }
-
-// Hapus token login sementara hanya ketika login benar-benar berhasil (agar retry password salah tidak langsung 404)
-add_action( 'wp_login', function () {
-    $token = '';
-    if ( isset( $_GET['cc_token'] ) ) {
-        $token = sanitize_text_field( wp_unslash( $_GET['cc_token'] ) );
-    } elseif ( isset( $_COOKIE['cc_login_access'] ) ) {
-        $token = sanitize_text_field( wp_unslash( $_COOKIE['cc_login_access'] ) );
-    }
-    if ( ! empty( $token ) ) {
-        delete_transient( 'cc_login_token_' . $token );
-    }
-} );
 

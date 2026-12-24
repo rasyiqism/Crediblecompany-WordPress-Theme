@@ -11,7 +11,7 @@
 
 get_header(); ?>
 
-<main id="main" class="main-content main-content-page">
+<div class="main-content-page">
     <?php if ( have_posts() ) : ?>
         <?php while ( have_posts() ) : the_post(); ?>
             <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
@@ -38,6 +38,6 @@ get_header(); ?>
             <p><?php esc_html_e( 'Tidak ada konten ditemukan.', 'crediblecompany' ); ?></p>
         </div>
     <?php endif; ?>
-</main>
+</div>
 
 <?php get_footer();

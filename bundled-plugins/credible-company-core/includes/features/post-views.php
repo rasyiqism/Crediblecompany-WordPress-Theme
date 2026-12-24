@@ -53,7 +53,7 @@ if ( ! function_exists( 'cc_set_post_views' ) ) {
  * Hook otomatis: increment view counter saat single post dibuka.
  * Guard: abaikan preview, pengguna login, dan request AJAX.
  */
-add_action( 'template_redirect', 'cc_auto_track_post_views' );
+add_action( 'template_redirect', 'cc_auto_track_post_views', 25 );
 function cc_auto_track_post_views() {
     // Abaikan jika bukan single post publik
     if ( ! is_singular( 'post' ) || is_preview() ) {
@@ -151,7 +151,7 @@ function cc_track_daily_views() {
     $total = get_option( 'cc_total_site_views', false );
     if ( false === $total ) {
         $views_today = cc_get_views_today();
-        add_option( 'cc_total_site_views', max( 1, $views_today ) );
+        add_option( 'cc_total_site_views', max( 1, $views_today ), '', 'no' );
     } else {
         $wpdb->query( $wpdb->prepare(
             "UPDATE {$wpdb->options} SET option_value = CAST(option_value AS UNSIGNED) + 1 WHERE option_name = %s",
@@ -160,7 +160,7 @@ function cc_track_daily_views() {
         wp_cache_delete( 'cc_total_site_views', 'options' );
     }
 }
-add_action( 'template_redirect', 'cc_track_daily_views' );
+add_action( 'template_redirect', 'cc_track_daily_views', 25 );
 
 /**
  * Cron Job untuk menghapus data kunjungan harian yang sudah lama (>30 hari).
@@ -169,14 +169,14 @@ add_action( 'template_redirect', 'cc_track_daily_views' );
 add_action( 'cc_daily_views_cleanup', 'cc_cleanup_old_daily_views' );
 function cc_cleanup_old_daily_views() {
     global $wpdb;
-    $today       = wp_date( 'Y-m-d' );
-    $option_name = 'cc_views_today_' . $today;
+    $cutoff_date = wp_date( 'Y-m-d', strtotime( '-30 days' ) );
+    $cutoff_name = 'cc_views_today_' . $cutoff_date;
 
-    // Hapus semua opsi cc_views_today_* kecuali hari ini
+    // Hapus hanya opsi cc_views_today_* yang lebih lama dari 30 hari
     $wpdb->query( $wpdb->prepare(
-        "DELETE FROM $wpdb->options WHERE option_name LIKE %s AND option_name != %s",
-        'cc_views_today_%',
-        $option_name
+        "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name < %s",
+        $wpdb->esc_like( 'cc_views_today_' ) . '%',
+        $cutoff_name
     ) );
 }
 

@@ -26,10 +26,12 @@ function cc_modern_comment_layout( $comment, $args, $depth ) {
                         <?php echo get_comment_author_link(); ?>
                         <?php if ( $comment->comment_parent > 0 ) : ?>
                             <?php $parent = get_comment( $comment->comment_parent ); ?>
-                            <span class="replying-to">
-                                <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
-                                Kepada <?php echo esc_html( $parent->comment_author ); ?>
-                            </span>
+                            <?php if ( $parent ) : ?>
+                                <span class="replying-to">
+                                    <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
+                                    Kepada <?php echo esc_html( $parent->comment_author ); ?>
+                                </span>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </span>
                     <span class="comment-time-app">

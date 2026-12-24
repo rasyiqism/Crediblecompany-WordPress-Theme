@@ -330,7 +330,6 @@ function cc_handle_submit_testimoni() {
                 array(
                     'success' => 'true',
                     'tid'     => $post_id,
-                    'token'   => $active_token,
                 ),
                 remove_query_arg( array( 'edit', 'token', 'err', 'success', 'tid' ), $referer )
             );

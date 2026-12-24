@@ -202,6 +202,14 @@ if ( ! function_exists( 'cc_get_related_posts' ) ) {
         $query = new WP_Query( $args );
         $ids   = $query->posts;
 
+        if ( empty( $ids ) ) {
+            return new WP_Query( array(
+                'post_type'      => 'post',
+                'post__in'       => array( 0 ),
+                'posts_per_page' => 0,
+            ) );
+        }
+
         // Acak di PHP, ambil sejumlah $limit
         if ( count( $ids ) > $limit ) {
             shuffle( $ids );

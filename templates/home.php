@@ -67,6 +67,7 @@ $bg_end        = get_theme_mod( 'cc_blog_hero_bg_end', '#a855f7' );
 
     $args = array(
         'post_type'      => 'post',
+        'post_status'    => 'publish',
         'posts_per_page' => 10, // 1 featured + 9 grid
         'paged'          => $paged
     );

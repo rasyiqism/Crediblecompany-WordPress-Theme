@@ -48,7 +48,18 @@ function cc_track_marketing_referral() {
         if ( ! empty( $wa_number ) ) {
             // e. Rekam ID marketing ke Cookie pembaca
             // Cookie diset ke '/' agar berlaku di semua halaman (/paket, /kontak, depan, dsb)
-            setcookie( CC_MARKETER_COOKIE, $marketing_id, time() + CC_MARKETER_EXPIRE, COOKIEPATH ?: '/', COOKIE_DOMAIN );
+            setcookie(
+                CC_MARKETER_COOKIE,
+                $marketing_id,
+                array(
+                    'expires'  => time() + CC_MARKETER_EXPIRE,
+                    'path'     => COOKIEPATH ?: '/',
+                    'domain'   => COOKIE_DOMAIN,
+                    'secure'   => is_ssl(),
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                )
+            );
             
             // Masukkan variabel sementara ke superglobal supaya di reload yg sama (kalau belum kecatat di browser),
             // script bawah sudah bisa lgs membaca
@@ -73,10 +84,32 @@ function cc_dynamic_wa_url( $original_url ) {
     // 1. Cek dulu apakah pengunjung punya data referral
     if ( ! isset( $_COOKIE[ CC_MARKETER_COOKIE ] ) || empty( $_COOKIE[ CC_MARKETER_COOKIE ] ) ) {
         $fallback = get_theme_mod( 'cc_marketing_fallback_name', 'Admin' );
-        return str_replace( array( '{Nama Marketing}', '{nama marketing}' ), $fallback, $original_url );
+        $encoded_fallback = rawurlencode( $fallback );
+        return str_replace(
+            array(
+                '{Nama Marketing}',
+                '{nama marketing}',
+                rawurlencode( '{Nama Marketing}' ),
+                rawurlencode( '{nama marketing}' ),
+                urlencode( '{Nama Marketing}' ),
+                urlencode( '{nama marketing}' ),
+            ),
+            array(
+                $fallback,
+                $fallback,
+                $encoded_fallback,
+                $encoded_fallback,
+                $encoded_fallback,
+                $encoded_fallback,
+            ),
+            $original_url
+        );
     }
 
     $marketing_id = intval( $_COOKIE[ CC_MARKETER_COOKIE ] );
+    if ( 'publish' !== get_post_status( $marketing_id ) ) {
+        return $original_url;
+    }
 
     // 2. Ambil Nomor Marketing dari DB
     $marketing_wa = get_post_meta( $marketing_id, '_cc_wa_number', true );
@@ -150,6 +183,10 @@ function cc_dynamic_text( $text ) {
     }
 
     $marketing_id   = intval( $_COOKIE[ CC_MARKETER_COOKIE ] );
+    if ( 'publish' !== get_post_status( $marketing_id ) ) {
+        $fallback = get_theme_mod( 'cc_marketing_fallback_name', 'Admin' );
+        return str_replace( $placeholders, $fallback, $text );
+    }
     $marketing_name = get_the_title( $marketing_id );
 
     if ( empty( $marketing_name ) ) {

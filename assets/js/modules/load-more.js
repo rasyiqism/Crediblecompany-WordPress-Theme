@@ -50,7 +50,12 @@
                     method: 'POST',
                     body: formData
                 })
-                    .then(function (response) { return response.text(); })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('HTTP ' + response.status);
+                        }
+                        return response.text();
+                    })
                     .then(function (data) {
                         if (data.trim() !== '') {
                             // Append konten baru ke container

@@ -167,6 +167,7 @@ get_header(); ?>
                         $current_id          = get_the_ID();
                         $related_testi_query = new WP_Query( array(
                             'post_type'      => 'testimoni',
+                            'post_status'    => 'publish',
                             'posts_per_page' => $testi_related_count,
                             'post__not_in'   => array( $current_id ),
                             'orderby'        => 'date',

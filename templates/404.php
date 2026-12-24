@@ -8,7 +8,7 @@
 
 get_header(); ?>
 
-<main class="app-main-content">
+<div class="app-main-content">
     <div class="app-header-bar">
         <!-- Tombol kembali gaya App -->
         <a href="javascript:history.back()" class="app-back-btn">
@@ -49,6 +49,6 @@ get_header(); ?>
             <?php echo esc_html( $err_btn ); ?>
         </a>
     </div>
-</main>
+</div>
 
 <?php get_footer(); ?>
